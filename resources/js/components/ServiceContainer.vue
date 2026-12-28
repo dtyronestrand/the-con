@@ -1,11 +1,5 @@
 <template>
-    <Section title="Services" :count="`${pad(serviceCount)} links`">
-        <template #actions>
-            <Button size="sm" shape="cap-right" @click="emit('openModal')">
-                Add service
-            </Button>
-        </template>
-
+    <div>
         <div v-if="!serviceCount" class="lc-row lc-row--empty">
             No services yet. Add one to link it here.
         </div>
@@ -158,7 +152,7 @@
                 </form>
             </DialogContent>
         </Dialog>
-    </Section>
+    </div>
 </template>
 
 <script setup lang="ts">
@@ -166,12 +160,10 @@ import { useForm } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 
 import InputError from '@/components/InputError.vue';
-import Section from '@/components/lcars/Section.vue';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { pad } from '@/lib/utils';
 import type { Category, Service } from '@/types';
 
 const props = defineProps<{
@@ -188,7 +180,7 @@ const serviceCount = computed(() =>
 const newCategory = ref(false);
 const localShowModal = ref(props.showModal ?? false);
 const editingService = ref<Service | null>(null);
-const emit = defineEmits(['openModal', 'closeModal', 'serviceAdded']);
+const emit = defineEmits(['closeModal', 'serviceAdded']);
 // Watch for changes to the edit prop
 watch(
     () => props.showModal,

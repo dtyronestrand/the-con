@@ -1,9 +1,12 @@
 <template>
-    <Frame :title="views[topView].title" :code="views[topView].code">
+    <ConsoleLayout
+        :title="views[topView].title"
+        :code="views[topView].code"
+        :categories="page.props.categories"
+    >
         <template #sub>
             <Readout label="Open tasks" :value="pad(openTaskCount)" />
             <Readout label="Notes" :value="pad(noteCount)" tone="accent" />
-            <Readout label="Services" :value="pad(serviceCount)" tone="frame" />
         </template>
 
         <template #rail>
@@ -15,11 +18,25 @@
                 @click="topView = key"
                 >{{ view.title }}</RailItem
             >
-            <RailItem code="04" @click="scrollToServices">Services</RailItem>
-            <RailItem code="05" :href="editProfile()">Settings</RailItem>
         </template>
 
-        <Alert v-if="page.props.needsReconnect" variant="warning">
+        <template #system>
+            <RailItem @click="logout">Log out</RailItem>
+            <RailItem danger @click="factoryReset">Factory reset</RailItem>
+        </template>
+
+        <div
+            v-if="page.props.needsReconnect && !showReconnect"
+            class="lc-row flex-wrap py-2"
+            role="status"
+        >
+            <Status tone="warn">Sync server offline</Status>
+            <span class="min-w-0 flex-1 basis-40"
+                >Changes are only saved on this device.</span
+            >
+            <Button size="sm" @click="showReconnect = true">Reconnect</Button>
+        </div>
+        <Alert v-else-if="page.props.needsReconnect" variant="warning">
             <AlertTitle>Sync server offline</AlertTitle>
             <AlertDescription>
                 Your changes are only saved on this device. Sign in to the sync
@@ -69,53 +86,28 @@
             @open-todo="topView = 'todo'"
         />
         <WeatherWidget v-else />
-
-        <ServiceContainer
-            ref="services"
-            :categories="page.props.categories"
-            :showModal="showModal"
-            @openModal="showModal = true"
-            @closeModal="closeModal"
-            @serviceAdded="showModal = false"
-        />
-
-        <Section title="System">
-            <div class="lc-btn-group">
-                <Button variant="secondary" shape="cap-left" @click="logout"
-                    >Log out</Button
-                >
-                <Button
-                    variant="destructive"
-                    shape="cap-right"
-                    @click="factoryReset"
-                    >Factory reset</Button
-                >
-            </div>
-        </Section>
-    </Frame>
+    </ConsoleLayout>
 </template>
 
 <script setup lang="ts">
 import { Form, router, usePage } from '@inertiajs/vue3';
 import axios from 'axios';
-import { computed, onMounted, ref, useTemplateRef } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 
 import ServerConnectionController from '@/actions/App/Http/Controllers/ServerConnectionController';
 import InputError from '@/components/InputError.vue';
-import Frame from '@/components/lcars/Frame.vue';
 import RailItem from '@/components/lcars/RailItem.vue';
 import Readout from '@/components/lcars/Readout.vue';
-import Section from '@/components/lcars/Section.vue';
+import Status from '@/components/lcars/Status.vue';
 import NotesLog from '@/components/notes/NotesLog.vue';
-import ServiceContainer from '@/components/ServiceContainer.vue';
 import Planner from '@/components/todolist/Planner.vue';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import WeatherWidget from '@/components/WeatherWidget.vue';
+import ConsoleLayout from '@/layouts/ConsoleLayout.vue';
 import { pad } from '@/lib/utils';
-import { edit as editProfile } from '@/routes/profile';
 import type { AppPageProps, Category, Event, Note, Task } from '@/types';
 
 const page = usePage<
@@ -139,6 +131,7 @@ const views = {
     notes: { code: '02', title: 'Notes' },
     weather: { code: '03', title: 'Weather' },
 } as const;
+const showReconnect = ref(false);
 const topView = ref<keyof typeof views>('todo');
 
 const tasks = computed(() => (page.props.auth.user.tasks ?? []) as Task[]);
@@ -146,14 +139,6 @@ const openTaskCount = computed(() => tasks.value.filter((t) => !t.done).length);
 const noteCount = computed(
     () => (page.props.notes ?? []).filter((n) => !n.archived).length,
 );
-const serviceCount = computed(() =>
-    (page.props.categories ?? []).reduce((n, c) => n + c.services.length, 0),
-);
-
-const services = useTemplateRef('services');
-const scrollToServices = () => {
-    services.value?.$el.scrollIntoView();
-};
 
 const runSync = async () => {
     try {
@@ -174,9 +159,5 @@ const factoryReset = () => {
     ) {
         router.post('/settings/factory-reset');
     }
-};
-const showModal = ref(false);
-const closeModal = () => {
-    showModal.value = false;
 };
 </script>

@@ -213,6 +213,91 @@
     gap: var(--space-8);
 }
 
+.lc-frame__elbow--end {
+    min-height: calc(var(--bar-thick) + var(--radius-elbow-inner));
+    border-top-left-radius: 0;
+    border-bottom-left-radius: var(--radius-elbow-outer);
+}
+.lc-frame__elbow--end::after {
+    top: auto;
+    bottom: var(--bar-thick);
+    background: radial-gradient(
+        circle at 100% 0%,
+        transparent calc(var(--radius-elbow-inner) - 0.5px),
+        var(--lc-c) var(--radius-elbow-inner)
+    );
+}
+.lc-frame__foot {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-1);
+}
+
+/* Sections keep their height; the body scrolls instead */
+.lc-frame__body > * {
+    flex-shrink: 0;
+}
+
+/* ---------- Console (two stacked frames) ----------
+   Fills the window. The bottom frame keeps its share of the height and each
+   body scrolls inside its own frame, so both are always in view. */
+.lc-console {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4) max(var(--space-4), var(--inset-right, 0px))
+        var(--space-4) max(var(--space-4), var(--inset-left, 0px));
+}
+.lc-console > .lc-frame {
+    min-height: 0;
+    padding: 0;
+}
+.lc-console > .lc-frame--top {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.lc-console > .lc-frame--bottom {
+    --elbow-height: calc(var(--bar-thick) + var(--radius-elbow-inner));
+    grid-template-rows: auto minmax(0, 1fr);
+}
+.lc-console > .lc-frame--bottom > .lc-frame__body {
+    padding-top: 0;
+}
+/* Very short windows (a phone on its side) stack and scroll as one page */
+@media (min-height: 480px) {
+    .lc-console {
+        height: calc(100dvh - var(--inset-top, 0px) - var(--inset-bottom, 0px));
+    }
+    .lc-console > .lc-frame--top {
+        flex: 1;
+    }
+    .lc-console > .lc-frame--bottom {
+        flex: 0 0 36%;
+    }
+    .lc-console .lc-frame__body,
+    .lc-console .lc-frame__rail {
+        min-height: 0;
+        overflow-y: auto;
+        scrollbar-color: var(--rail-fill) var(--ground);
+    }
+    .lc-console .lc-frame__rail {
+        scrollbar-width: none;
+    }
+    .lc-console .lc-frame--bottom .lc-frame__rail {
+        border-bottom-left-radius: var(--radius-elbow-outer);
+    }
+    /* Content runs down to the closing bar, beside the elbow's curve */
+    .lc-console .lc-frame--top .lc-frame__body {
+        margin-bottom: calc(var(--space-4) - var(--radius-elbow-inner));
+    }
+    .lc-console .lc-rail__item {
+        flex: 0 1 56px;
+        min-height: 36px;
+    }
+    .lc-console .lc-rail__fill {
+        min-height: 0;
+    }
+}
+
 /* ---------- Nav rail ---------- */
 .lc-rail {
     display: flex;
@@ -243,6 +328,9 @@
 }
 .lc-rail__item:nth-child(3n + 3) {
     --lc-c: var(--nav-c);
+}
+.lc-rail__item.lc-rail__item--danger {
+    --lc-c: var(--signal-danger);
 }
 .lc-rail__item:hover {
     box-shadow: inset 0 0 0 999px rgb(255 255 255 / 0.2);
@@ -600,6 +688,10 @@
 /* ---------- Narrow screens ---------- */
 @media (max-width: 700px) {
     .lc-frame {
+        padding: var(--space-2) max(var(--space-2), var(--inset-right, 0px))
+            var(--space-2) max(var(--space-2), var(--inset-left, 0px));
+    }
+    .lc-console {
         padding: var(--space-2) max(var(--space-2), var(--inset-right, 0px))
             var(--space-2) max(var(--space-2), var(--inset-left, 0px));
     }
