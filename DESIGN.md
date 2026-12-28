@@ -13,12 +13,13 @@ LCARS is the fictional computer interface from _Star Trek: The Next Generation_.
 | `resources/css/lcars-quill.css` | Rich text editor skin (unlayered, because Quill's own CSS is) |
 | `resources/css/app.css` | Maps the roles onto Tailwind and shadcn/ui color names |
 | `resources/js/components/lcars/` | `Frame`, `RailItem`, `Section`, `Readout`, `Status` |
+| `resources/js/layouts/ConsoleLayout.vue` | The two-frame console: chosen section on top, services below |
 | `resources/js/components/ui/` | shadcn/ui primitives, restyled with the `lc-` classes |
 
 ## Principles
 
 1. **Color is structure.** Solid blocks carry the layout. A black 4px seam (`--space-1`) separates blocks, in place of borders, dividers and shadows. No gradients, no shadows.
-2. **The frame is the brand.** Every screen sits in one `Frame`: elbow top left, header bar running to the page title, numbered rail down the left.
+2. **The frame is the brand.** Every screen sits in a `Frame`: elbow top left, header bar running to the page title, numbered rail down the left. The console stacks two: the top frame shows the section picked on its rail, and the bottom frame always shows the services.
 3. **Everything has a number.** Sections have a two-digit code; small counts are zero-padded (`pad()` in `lib/utils.ts`).
 4. **Text on a block is black, right-aligned and bottom-anchored** (`--ink-on-color`).
 5. **Data is the content.** Decoration is limited to the frame and its two header segments.
@@ -73,6 +74,10 @@ State changes are instant. The only animations are the stepped blink on a pulsin
 | 06 | Password |
 | 07 | Two-factor |
 | 08 | Dashboard |
+
+## The console
+
+`ConsoleLayout` fills the window. The bottom frame takes 36% of the height, and each frame's body scrolls on its own, so the services never leave the screen. Its rail holds the actions: Add service, Settings, Log out, Factory reset. Windows under 480px tall stack the frames and scroll as one page.
 
 ## Narrow screens
 
