@@ -1,52 +1,48 @@
 <template>
-    <div
-        class="login flex h-[100dvh] flex-col items-center justify-center gap-8 py-32"
+    <AuthLayout
+        title="Log in"
+        description="Enter your email and password to open the console."
     >
-        <h1 class="font-display text-5xl text-on-surface uppercase">Login</h1>
-        <div
-            class="flex h-100 w-100 flex-row gap-4 rounded-[1.5rem] bg-surface-raised"
-        >
-            <Bracket
-                :classList="['left', 'hollow']"
-                background="var(--panel-secondary-strong)"
-            />
-            <form
-                @submit.prevent="handleSubmit"
-                class="flex w-full flex-col items-center justify-center gap-4"
-            >
-                <label for="email" class="self-start text-on-surface"
-                    >Email:</label
-                >
-                <input
+        <Head title="Log in" />
+
+        <form @submit.prevent="handleSubmit" class="flex flex-col gap-6">
+            <div class="lc-field">
+                <Label for="email">Email</Label>
+                <Input
+                    id="email"
                     v-model="form.email"
                     type="email"
-                    placeholder="Email"
-                    class="w-full border border-border bg-surface p-2 text-on-surface"
+                    autocomplete="username"
+                    :aria-invalid="!!form.errors.email"
                 />
-                <label for="password" class="self-start text-on-surface"
-                    >Password:</label
-                >
-                <input
+                <InputError :message="form.errors.email" />
+            </div>
+            <div class="lc-field">
+                <Label for="password">Password</Label>
+                <Input
+                    id="password"
                     v-model="form.password"
                     type="password"
-                    placeholder="Password"
-                    class="w-full border border-border bg-surface p-2 text-on-surface"
+                    autocomplete="current-password"
+                    :aria-invalid="!!form.errors.password"
                 />
-                <Button type="submit" classList="round">Login</Button>
-            </form>
-            <Bracket
-                :classList="['right', 'hollow']"
-                background="var(--panel-secondary-strong)"
-            />
-        </div>
-    </div>
+                <InputError :message="form.errors.password" />
+            </div>
+            <Button type="submit" class="self-start" :disabled="form.processing"
+                >Log in</Button
+            >
+        </form>
+    </AuthLayout>
 </template>
 
 <script setup lang="ts">
-import { router, useForm } from '@inertiajs/vue3';
+import { Head, router, useForm } from '@inertiajs/vue3';
 
-import Bracket from '@/components/lcars/Bracket.vue';
-import Button from '@/components/lcars/Button.vue';
+import InputError from '@/components/InputError.vue';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import AuthLayout from '@/layouts/AuthLayout.vue';
 
 const form = useForm({
     email: '',
@@ -59,5 +55,3 @@ const handleSubmit = () => {
     });
 };
 </script>
-
-<style scoped></style>

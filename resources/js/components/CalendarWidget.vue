@@ -2,7 +2,12 @@
 import { format, parseISO } from 'date-fns'; // Optional: for nice date formatting
 import { computed } from 'vue';
 
+import Section from '@/components/lcars/Section.vue';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { buttonVariants } from '@/components/ui/button';
+import { pad } from '@/lib/utils';
 import type { Event } from '@/types'; // Define Event type as per your data structure
+
 const props = defineProps<{
     isConnected: boolean;
     events: Event[];
@@ -28,64 +33,48 @@ const formatDate = (isoString: string) => {
 </script>
 
 <template>
-    <div class="max-w-md bg-surface-raised p-6 shadow">
-        <h2 class="mb-4 text-xl font-semibold text-on-surface">
-            Your Agenda
-        </h2>
-
-        <div v-if="!isConnected" class="py-8 text-center">
-            <p class="mb-4 text-on-surface">
+    <Section title="Agenda" :count="`${pad(props.events?.length ?? 0)} events`">
+        <Alert v-if="!isConnected">
+            <AlertTitle>Calendar not connected</AlertTitle>
+            <AlertDescription>
                 Connect your calendar to see upcoming events.
-            </p>
-            <a
-                href="/auth/outlook"
-                class="rounded bg-tertiary px-4 py-2 text-ink transition hover:bg-tertiary-strong"
-            >
-                Connect Outlook Calendar
+            </AlertDescription>
+            <a href="/auth/outlook" :class="buttonVariants()">
+                Connect Outlook
             </a>
+        </Alert>
+
+        <div v-else-if="!events?.length" class="lc-row lc-row--empty">
+            No events in the next 3 days.
         </div>
 
-        <div v-else-if="events.length === 0" class="py-8 text-center">
-            <p class="text-neutral">No events found for the next 3 days.</p>
-        </div>
-
-        <div v-else class="space-y-6">
+        <div v-else class="flex flex-col gap-6">
             <div v-for="(events, date) in groupedEvents" :key="date">
-                <h3
-                    class="mb-2 text-sm font-semibold tracking-wider text-neutral uppercase"
-                >
+                <h3 class="lc-block-head mb-1">
                     {{ format(parseISO(date), 'EEEE, MMM d') }}
                 </h3>
-                <ul class="space-y-3">
-                    <li
-                        v-for="event in events"
-                        :key="event.id"
-                        class="border-l-4 border-panel-secondary-strong py-1 pl-3"
-                    >
+                <ul class="lc-rows">
+                    <li v-for="event in events" :key="event.id">
                         <a
                             :href="event.webLink"
                             target="_blank"
-                            class="-ml-1 block rounded p-1 transition hover:bg-tertiary/20"
+                            class="lc-row flex-wrap py-2"
                         >
-                            <div class="font-medium text-on-surface">
-                                {{ event.subject }}
-                            </div>
-                            <div
-                                class="font-mono text-sm text-panel-secondary tabular-nums"
-                            >
-                                {{ formatDate(event.start.dateTime) }} -
+                            <span class="w-40 shrink-0 text-readout">
+                                {{ formatDate(event.start.dateTime) }} –
                                 {{ formatDate(event.end.dateTime) }}
-                            </div>
-                            <div
+                            </span>
+                            <span>{{ event.subject }}</span>
+                            <span
                                 v-if="event.location.displayName"
-                                class="mt-1 text-xs text-neutral"
+                                class="text-ink-muted"
                             >
-                                📍 {{ event.location.displayName }}
-                            </div>
+                                {{ event.location.displayName }}
+                            </span>
                         </a>
                     </li>
                 </ul>
             </div>
         </div>
-    </div>
+    </Section>
 </template>

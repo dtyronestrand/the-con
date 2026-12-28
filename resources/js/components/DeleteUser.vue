@@ -5,6 +5,7 @@ import { useTemplateRef } from 'vue';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import HeadingSmall from '@/components/HeadingSmall.vue';
 import InputError from '@/components/InputError.vue';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -28,15 +29,11 @@ const passwordInput = useTemplateRef('passwordInput');
             title="Delete account"
             description="Delete your account and all of its resources"
         />
-        <div
-            class="space-y-4 rounded-lg border border-red-200/10 bg-red-700/10 p-4"
-        >
-            <div class="relative space-y-0.5 text-red-100">
-                <p class="font-medium">Warning</p>
-                <p class="text-sm">
-                    Please proceed with caution, this cannot be undone.
-                </p>
-            </div>
+        <Alert variant="destructive">
+            <AlertTitle>Permanent</AlertTitle>
+            <AlertDescription>
+                This deletes the account and all its data. It cannot be undone.
+            </AlertDescription>
             <Dialog>
                 <DialogTrigger as-child>
                     <Button variant="destructive" data-test="delete-user-button"
@@ -68,7 +65,7 @@ const passwordInput = useTemplateRef('passwordInput');
                             </DialogDescription>
                         </DialogHeader>
 
-                        <div class="grid gap-2">
+                        <div class="lc-field">
                             <Label for="password" class="sr-only"
                                 >Password</Label
                             >
@@ -78,6 +75,7 @@ const passwordInput = useTemplateRef('passwordInput');
                                 name="password"
                                 ref="passwordInput"
                                 placeholder="Password"
+                                :aria-invalid="!!errors.password"
                             />
                             <InputError :message="errors.password" />
                         </div>
@@ -109,6 +107,6 @@ const passwordInput = useTemplateRef('passwordInput');
                     </Form>
                 </DialogContent>
             </Dialog>
-        </div>
+        </Alert>
     </div>
 </template>

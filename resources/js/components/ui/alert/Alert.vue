@@ -16,6 +16,8 @@ const props = defineProps<{
     :class="cn(alertVariants({ variant }), props.class)"
     role="alert"
   >
-    <slot />
+    <div class="lc-alert__body">
+      <slot />
+    </div>
   </div>
 </template>

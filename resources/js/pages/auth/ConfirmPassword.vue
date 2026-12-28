@@ -23,16 +23,16 @@ import { store } from '@/routes/password/confirm';
             v-slot="{ errors, processing }"
         >
             <div class="space-y-6">
-                <div class="grid gap-2">
+                <div class="lc-field">
                     <Label htmlFor="password">Password</Label>
                     <Input
                         id="password"
                         type="password"
                         name="password"
-                        class="mt-1 block w-full"
                         required
                         autocomplete="current-password"
                         autofocus
+                        :aria-invalid="!!errors.password"
                     />
 
                     <InputError :message="errors.password" />
@@ -40,7 +40,7 @@ import { store } from '@/routes/password/confirm';
 
                 <div class="flex items-center">
                     <Button
-                        class="w-full"
+                        class="self-start"
                         :disabled="processing"
                         data-test="confirm-password-button"
                     >

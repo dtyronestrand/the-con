@@ -87,14 +87,17 @@ const code = ref<string>('');
                         </div>
                         <InputError :message="errors.code" />
                     </div>
-                    <Button type="submit" class="w-full" :disabled="processing"
+                    <Button
+                        type="submit"
+                        class="self-start"
+                        :disabled="processing"
                         >Continue</Button
                     >
                     <div class="text-center text-sm text-muted-foreground">
                         <span>or you can </span>
                         <button
                             type="button"
-                            class="text-foreground underline decoration-neutral-500 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current!"
+                            class="lc-link"
                             @click="() => toggleRecoveryMode(clearErrors)"
                         >
                             {{ authConfigContent.toggleText }}
@@ -116,9 +119,13 @@ const code = ref<string>('');
                         placeholder="Enter recovery code"
                         :autofocus="showRecoveryInput"
                         required
+                        :aria-invalid="!!errors.recovery_code"
                     />
                     <InputError :message="errors.recovery_code" />
-                    <Button type="submit" class="w-full" :disabled="processing"
+                    <Button
+                        type="submit"
+                        class="self-start"
+                        :disabled="processing"
                         >Continue</Button
                     >
 
@@ -126,7 +133,7 @@ const code = ref<string>('');
                         <span>or you can </span>
                         <button
                             type="button"
-                            class="text-foreground underline decoration-neutral-500 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current!"
+                            class="lc-link"
                             @click="() => toggleRecoveryMode(clearErrors)"
                         >
                             {{ authConfigContent.toggleText }}

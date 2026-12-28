@@ -2,6 +2,21 @@
 import axios from 'axios';
 import { onMounted, ref } from 'vue';
 
+import Readout from '@/components/lcars/Readout.vue';
+import Section from '@/components/lcars/Section.vue';
+import Status from '@/components/lcars/Status.vue';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { pad } from '@/lib/utils';
+
 const weather = ref<any[]>([]);
 const loading = ref(true);
 const error = ref<string | null>(null);
@@ -114,122 +129,95 @@ onMounted(() => {
 </script>
 
 <template>
-    <div class="max-w-sm bg-surface-raised p-4 px-[2rem] shadow-md">
-        <div class="mb-4 flex items-center justify-between">
-            <h3 class="text-lg font-semibold text-on-surface">
-                {{ locationName }}
-            </h3>
-            <button
+    <Section
+        :title="locationName"
+        :count="weather.length ? `${pad(weather.length)} periods` : undefined"
+    >
+        <template #actions>
+            <Button
+                variant="tertiary"
+                size="sm"
+                shape="cap-right"
                 @click="getUserLocation"
-                class="text-xs text-tertiary underline hover:text-tertiary-strong"
             >
                 Refresh
-            </button>
-        </div>
+            </Button>
+        </template>
 
-        <div v-if="loading" class="animate-pulse text-panel-secondary">
-            Locating you...
-        </div>
+        <Status v-if="loading" tone="info" pulse>Locating</Status>
 
-        <div v-else-if="error" class="mb-4 text-sm text-error">
-            {{ error }}
-            <button
-                @click="showManualInput = true"
-                class="mt-2 block text-xs text-tertiary underline hover:text-tertiary-strong"
-            >
-                Enter location manually
-            </button>
-        </div>
+        <Alert v-else-if="error" variant="warning">
+            <AlertTitle>No weather data</AlertTitle>
+            <AlertDescription>{{ error }}</AlertDescription>
+            <Button v-if="!showManualInput" @click="showManualInput = true">
+                Enter location
+            </Button>
+        </Alert>
 
-        <div
+        <form
             v-if="showManualInput"
-            class="mb-4 rounded bg-surface-overlay p-3"
+            class="flex flex-wrap items-end gap-4"
+            @submit.prevent="searchLocation"
         >
-            <input
-                v-model="manualLocation"
-                @keyup.enter="searchLocation"
-                placeholder="Enter any city, address, or location"
-                class="mb-2 w-full rounded border border-border bg-surface-raised p-2 text-sm text-on-surface"
-            />
-            <div class="flex gap-2">
-                <button
-                    @click="searchLocation"
-                    class="rounded bg-tertiary px-3 py-1 text-xs text-ink hover:bg-tertiary-strong"
-                >
-                    Search
-                </button>
-                <button
+            <div class="lc-field w-80">
+                <Label for="weather-location">Location</Label>
+                <Input
+                    id="weather-location"
+                    v-model="manualLocation"
+                    placeholder="City or address"
+                />
+            </div>
+            <div class="lc-btn-group">
+                <Button type="submit" shape="cap-left">Search</Button>
+                <Button
+                    type="button"
+                    variant="outline"
+                    shape="cap-right"
                     @click="showManualInput = false"
-                    class="rounded bg-panel-secondary px-3 py-1 text-xs text-ink hover:bg-panel-secondary-strong"
                 >
                     Cancel
-                </button>
+                </Button>
             </div>
-        </div>
+        </form>
 
-        <div v-else class="space-y-4">
+        <div
+            v-else-if="weather.length"
+            class="grid gap-1 md:grid-cols-2 lg:grid-cols-3"
+        >
             <div
-                id="forecast"
                 v-for="period in weather"
                 :key="period.number"
-                class="flex items-center space-x-4 border-b-3 border-panel-secondary-strong pb-2 last:border-0"
+                class="flex flex-col items-start gap-4 bg-surface-100 p-4"
             >
-                <button
-                    popovertarget="detailedForecast"
+                <Readout
+                    :label="period.name"
+                    :value="period.temperature"
+                    :unit="`°${period.temperatureUnit}`"
+                    tone="accent"
+                />
+                <p>{{ period.shortForecast }}</p>
+                <Button
+                    size="sm"
+                    variant="outline"
+                    class="mt-auto"
+                    :aria-label="`${period.name} details`"
                     @click="selectedPeriod = period"
-                    class="flex w-full items-center space-x-4 text-left hover:bg-tertiary/20"
                 >
-                    <img
-                        :src="period.icon"
-                        :alt="period.shortForecast"
-                        class="h-12 w-12 rounded-full bg-surface-raised"
-                    />
-                    <div>
-                        <p class="font-semibold text-on-surface">
-                            {{ period.name }}
-                        </p>
-                        <p class="font-mono text-sm text-panel-secondary tabular-nums">
-                            {{ period.temperature }}°{{
-                                period.temperatureUnit
-                            }}
-                            - {{ period.shortForecast }}
-                        </p>
-                    </div>
-                </button>
-            </div>
-            <div
-                anchor="forecast"
-                id="detailedForecast"
-                popover
-                class="weather-dialog max-w-md rounded-lg bg-surface-overlay p-4 text-on-surface"
-            >
-                <p v-if="selectedPeriod">
-                    {{ selectedPeriod.detailedForecast }}
-                </p>
-
-                <button
-                    popovertarget="detailedForecast"
-                    popovertargetaction="hide"
-                    class="mt-2 rounded bg-tertiary px-3 py-1 text-xs text-ink hover:bg-tertiary-strong"
-                >
-                    Close
-                </button>
+                    Details
+                </Button>
             </div>
         </div>
-    </div>
-</template>
 
-<style scoped>
-.weather-dialog::backdrop {
-    background-image: var(--weather-icon);
-    background-size: cover;
-    background-repeat: no-repeat;
-    background-position: center;
-    opacity: 0.5;
-}
-#detailedForecast {
-    top: anchor(bottom);
-    left: anchor(center);
-    translate: -50% 0;
-}
-</style>
+        <Dialog
+            :open="!!selectedPeriod"
+            @update:open="(open) => !open && (selectedPeriod = null)"
+        >
+            <DialogContent>
+                <DialogTitle>{{ selectedPeriod?.name }}</DialogTitle>
+                <DialogDescription class="text-base text-ink">
+                    {{ selectedPeriod?.detailedForecast }}
+                </DialogDescription>
+            </DialogContent>
+        </Dialog>
+    </Section>
+</template>

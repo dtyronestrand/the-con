@@ -1,0 +1,47 @@
+/* Quill editor. Kept out of the cascade layers because Quill ships unlayered
+   CSS, which would otherwise win over any layered rule. */
+.lc-root .ql-toolbar.ql-snow,
+.lc-root .ql-container.ql-snow {
+    border: 0;
+    font-family: var(--font-lcars);
+}
+.lc-root .ql-toolbar.ql-snow {
+    background: var(--nav-c);
+    padding: 4px 8px;
+}
+.lc-root .ql-container.ql-snow {
+    height: auto;
+    margin-top: var(--space-1);
+    background: var(--ground);
+    color: var(--ink);
+    font-size: 17px;
+}
+.lc-root .ql-snow .ql-stroke {
+    stroke: var(--ink-on-color);
+}
+.lc-root .ql-snow .ql-fill {
+    fill: var(--ink-on-color);
+}
+.lc-root .ql-snow .ql-picker {
+    color: var(--ink-on-color);
+}
+.lc-root .ql-snow .ql-picker-options,
+.lc-root .ql-snow .ql-tooltip {
+    border: 0;
+    box-shadow: none;
+    background: var(--nav-a);
+    color: var(--ink-on-color);
+    z-index: 2;
+}
+.lc-root .ql-toolbar.ql-snow button:hover,
+.lc-root .ql-toolbar.ql-snow button.ql-active {
+    background: var(--highlight);
+}
+.lc-root .ql-toolbar.ql-snow button:hover .ql-stroke,
+.lc-root .ql-toolbar.ql-snow button.ql-active .ql-stroke {
+    stroke: var(--ink-on-color);
+}
+.lc-root .ql-editor.ql-blank::before {
+    color: var(--ink-muted);
+    font-style: normal;
+}

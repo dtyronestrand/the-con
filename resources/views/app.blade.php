@@ -7,7 +7,7 @@
         {{-- The LCARS console is dark-only; this is a static value, not a preference. --}}
         <style>
             html {
-                background-color: #020207;
+                background-color: #000000;
             }
         </style>
 
@@ -20,7 +20,7 @@
         @vite(['resources/js/app.ts', "resources/js/pages/{$page['component']}.vue"])
         @inertiaHead
     </head>
-    <body class="font-sans nativephp-safe-area antialiased">
+    <body class="lc-root nativephp-safe-area">
         @inertia
     </body>
 </html>
