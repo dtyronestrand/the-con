@@ -1,88 +1,86 @@
 <template>
-    <div
-        v-if="task"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-black/70"
-        @click="closeModal"
-    >
-        <div
-            class="mx-4 h-auto w-full max-w-md rounded-lg rounded-xl border border-panel-secondary-strong bg-surface-overlay p-6 text-on-surface"
-            @click.stop
-        >
-            <form @submit.prevent="saveForm" class="space-y-4">
-                <input
-                    v-if="taskToUpdate"
-                    v-model="taskToUpdate.name"
-                    type="text"
-                    class="decorated w-full"
-                    placeholder="Task Name"
-                />
-                <div v-if="taskToUpdate">
-                    <div class="mb-2 flex items-center justify-between">
-                        <p>Subtasks</p>
-                        <button
-                            @click.prevent="addSubtask"
-                            class="px-2 text-lg text-tertiary"
-                        >
-                            +
-                        </button>
-                    </div>
+    <Dialog :open="!!task" @update:open="(open) => !open && closeModal()">
+        <DialogContent :aria-describedby="undefined">
+            <DialogTitle>Edit task</DialogTitle>
+            <form
+                v-if="taskToUpdate"
+                @submit.prevent="saveForm"
+                class="flex min-w-0 flex-col gap-6"
+            >
+                <div class="lc-field">
+                    <Label for="task-name">Task name</Label>
+                    <Input id="task-name" v-model="taskToUpdate.name" />
+                </div>
+
+                <div class="lc-rows">
+                    <p class="lc-field__label mb-1">Subtasks</p>
                     <div
                         v-for="(subtask, index) in taskToUpdate.sub_tasks"
                         :key="index"
-                        class="group mb-2 flex items-center"
+                        class="lc-row"
                     >
                         <input
                             v-model="subtask.name"
                             type="text"
                             :class="{ 'line-through': subtask.done }"
-                            class="input mr-2 w-full border-none"
-                            placeholder="Subtask Name"
+                            class="min-w-0 flex-1 bg-transparent focus:outline-none"
+                            aria-label="Subtask name"
+                            placeholder="Subtask name"
                         />
                         <input
-                            class="mr-2 opacity-0 group-hover:opacity-100"
+                            class="lc-check"
                             :checked="subtask.done"
                             @change="subtask.done = !subtask.done"
                             type="checkbox"
+                            :aria-label="`${subtask.name || 'Subtask'} done`"
                         />
                         <button
-                            @click.prevent="removeSubtask(index)"
-                            class="px-2 text-lg text-error"
+                            type="button"
+                            class="lc-link"
+                            @click="removeSubtask(index)"
                         >
-                            -
+                            Remove
                         </button>
                     </div>
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        class="mt-1 self-start"
+                        @click="addSubtask"
+                        >Add subtask</Button
+                    >
                 </div>
 
-                <div v-if="taskToUpdate">
-                    <p class="mb-2">Notes</p>
+                <div>
+                    <p class="lc-field__label mb-2">Notes</p>
                     <QuillEditor
                         theme="snow"
                         v-model:content="taskToUpdate.notes"
                         contentType="html"
-                        class="mb-2"
                     />
                 </div>
 
-                <div class="flex gap-2">
+                <div class="lc-btn-group">
+                    <Button type="submit" shape="cap-left">Save</Button>
                     <Button
-                        type="submit"
-                        background="var(--tertiary)"
-                        style="color: var(--ink)"
-                        classList="left-round "
-                        >Save</Button
-                    >
-                    <Button
-                        @click="closeModal"
                         type="button"
-                        background="var(--panel-secondary)"
-                        classList="right-round"
+                        variant="outline"
+                        shape="block"
+                        @click="closeModal"
                         >Cancel</Button
                     >
-                    <Trash2 class="cursor-pointer text-error" @click="deleteTask" />
+                    <Button
+                        type="button"
+                        variant="destructive"
+                        shape="cap-right"
+                        @click="deleteTask"
+                        >Delete</Button
+                    >
                 </div>
             </form>
-        </div>
-    </div>
+        </DialogContent>
+    </Dialog>
 </template>
 
 <script setup lang="ts">
@@ -91,10 +89,13 @@ import type { Task } from '@/types';
 import { router } from '@inertiajs/vue3';
 import { QuillEditor } from '@vueup/vue-quill';
 import '@vueup/vue-quill/dist/vue-quill.snow.css';
-import { Trash2 } from 'lucide-vue-next';
 import { ref } from 'vue';
 
-import Button from '../../lcars/Button.vue';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+
 interface Props {
     task?: Task | null;
 }
@@ -108,7 +109,7 @@ const addSubtask = () => {
         (taskToUpdate.value.sub_tasks ??= []).push({
             name: '',
             done: false,
-            id: Date.now(),
+            id: String(Date.now()),
             due_date: null,
         });
     }
@@ -137,18 +138,3 @@ const closeModal = () => {
     emit('close');
 };
 </script>
-
-<style scoped>
-input:focus {
-    border-color: var(--tertiary);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--tertiary) 40%, transparent);
-    outline-color: var(--tertiary);
-}
-.decorated {
-    border-left: 0.2rem solid var(--panel-primary);
-    padding-right: 0.5rem;
-    padding-left: 0.5rem;
-    border-right: 0.2rem solid var(--panel-primary);
-    caret-color: var(--on-surface);
-}
-</style>

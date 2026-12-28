@@ -10,9 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
-import { edit } from '@/routes/profile';
 import { send } from '@/routes/verification';
-import { type BreadcrumbItem } from '@/types';
 
 interface Props {
     mustVerifyEmail: boolean;
@@ -21,22 +19,13 @@ interface Props {
 
 defineProps<Props>();
 
-const breadcrumbItems: BreadcrumbItem[] = [
-    {
-        title: 'Profile settings',
-        href: edit().url,
-    },
-];
-
 const page = usePage();
 const user = page.props.auth.user;
 </script>
 
 <template>
-    <AppLayout :breadcrumbs="breadcrumbItems">
+    <AppLayout>
         <Head title="Profile settings" />
-
-        <h1 class="sr-only">Profile Settings</h1>
 
         <SettingsLayout>
             <div class="flex flex-col space-y-6">
@@ -50,50 +39,46 @@ const user = page.props.auth.user;
                     class="space-y-6"
                     v-slot="{ errors, processing, recentlySuccessful }"
                 >
-                    <div class="grid gap-2">
+                    <div class="lc-field">
                         <Label for="name">Name</Label>
                         <Input
                             id="name"
-                            class="mt-1 block w-full"
                             name="name"
                             :default-value="user.name"
                             required
                             autocomplete="name"
                             placeholder="Full name"
+                            :aria-invalid="!!errors.name"
                         />
-                        <InputError class="mt-2" :message="errors.name" />
+                        <InputError :message="errors.name" />
                     </div>
 
-                    <div class="grid gap-2">
+                    <div class="lc-field">
                         <Label for="email">Email address</Label>
                         <Input
                             id="email"
                             type="email"
-                            class="mt-1 block w-full"
                             name="email"
                             :default-value="user.email"
                             required
                             autocomplete="username"
                             placeholder="Email address"
+                            :aria-invalid="!!errors.email"
                         />
-                        <InputError class="mt-2" :message="errors.email" />
+                        <InputError :message="errors.email" />
                     </div>
 
                     <div v-if="mustVerifyEmail && !user.email_verified_at">
                         <p class="-mt-4 text-sm text-muted-foreground">
                             Your email address is unverified.
-                            <Link
-                                :href="send()"
-                                as="button"
-                                class="text-foreground underline decoration-neutral-500 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current!"
-                            >
+                            <Link :href="send()" as="button" class="lc-link">
                                 Click here to resend the verification email.
                             </Link>
                         </p>
 
                         <div
                             v-if="status === 'verification-link-sent'"
-                            class="mt-2 text-sm font-medium text-green-600"
+                            class="lc-status lc-status--ok mt-2 whitespace-normal"
                         >
                             A new verification link has been sent to your email
                             address.
@@ -107,19 +92,12 @@ const user = page.props.auth.user;
                             >Save</Button
                         >
 
-                        <Transition
-                            enter-active-class="transition ease-in-out"
-                            enter-from-class="opacity-0"
-                            leave-active-class="transition ease-in-out"
-                            leave-to-class="opacity-0"
+                        <p
+                            v-show="recentlySuccessful"
+                            class="lc-status lc-status--ok"
                         >
-                            <p
-                                v-show="recentlySuccessful"
-                                class="text-sm text-neutral-600"
-                            >
-                                Saved.
-                            </p>
-                        </Transition>
+                            Saved.
+                        </p>
                     </div>
                 </Form>
             </div>

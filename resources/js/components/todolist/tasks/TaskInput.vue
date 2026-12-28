@@ -1,11 +1,11 @@
 <template>
     <input
-        :class="props.class"
         v-model="taskName"
-        :disabled="props.disabled"
         type="text"
+        class="lc-row w-full placeholder:text-ink-muted focus:outline-2 focus:-outline-offset-2 focus:outline-ring"
+        placeholder="Add task"
+        :aria-label="props.label ?? 'Add task'"
         @blur="handleBlur"
-        class="m-0 h-[1rem] p-0 text-justify text-on-surface"
     />
 </template>
 
@@ -15,8 +15,7 @@ import { ref, watch } from 'vue';
 
 interface Props {
     taskName?: string;
-    class?: string;
-    disabled?: boolean;
+    label?: string;
     due_date?: string | null;
     done?: boolean;
 }
@@ -55,18 +54,3 @@ const handleBlur = () => {
     }
 };
 </script>
-
-<style scoped>
-input:focus {
-    border-color: var(--tertiary);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--tertiary) 40%, transparent);
-    outline-color: var(--tertiary);
-}
-.decorated {
-    border-left: 0.2rem solid var(--panel-primary);
-    padding-right: 0.5rem;
-    padding-left: 0.5rem;
-    border-right: 0.2rem solid var(--panel-primary);
-    caret-color: var(--on-surface);
-}
-</style>

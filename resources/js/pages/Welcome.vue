@@ -1,223 +1,121 @@
 <template>
-    <div
-        class="flex-container nativephp-safe-area pr-[var(--inset-right)] pl-[var(--inset-left)]"
-    >
-        <div
-            v-if="page.props.needsReconnect"
-            class="border-l-4 p-4"
-            style="
-                background: var(--panel-secondary-subtle);
-                border-color: var(--error);
-            "
-        >
-            <p class="mb-3 text-sm" style="color: var(--ink)">
-                Not connected to the sync server — your changes are only saved
-                on this device until you reconnect.
-            </p>
+    <Frame :title="views[topView].title" :code="views[topView].code">
+        <template #sub>
+            <Readout label="Open tasks" :value="pad(openTaskCount)" />
+            <Readout label="Notes" :value="pad(noteCount)" tone="accent" />
+            <Readout label="Services" :value="pad(serviceCount)" tone="frame" />
+        </template>
+
+        <template #rail>
+            <RailItem
+                v-for="(view, key) in views"
+                :key="key"
+                :code="view.code"
+                :current="topView === key"
+                @click="topView = key"
+                >{{ view.title }}</RailItem
+            >
+            <RailItem code="04" @click="scrollToServices">Services</RailItem>
+            <RailItem code="05" :href="editProfile()">Settings</RailItem>
+        </template>
+
+        <Alert v-if="page.props.needsReconnect" variant="warning">
+            <AlertTitle>Sync server offline</AlertTitle>
+            <AlertDescription>
+                Your changes are only saved on this device. Sign in to the sync
+                server to reconnect.
+            </AlertDescription>
             <Form
                 v-bind="ServerConnectionController.connect.form()"
                 :options="{ preserveScroll: true }"
                 reset-on-success
-                class="flex flex-wrap items-start gap-3"
+                class="flex w-full flex-wrap items-end gap-4"
                 v-slot="{ errors, processing }"
             >
-                <div class="grid gap-1">
+                <div class="lc-field w-64">
+                    <Label for="sync-email">Email</Label>
                     <Input
+                        id="sync-email"
                         name="email"
                         type="email"
-                        placeholder="Email"
                         autocomplete="username"
-                        class="w-56"
+                        :aria-invalid="!!errors.email"
                     />
                     <InputError :message="errors.email" />
                 </div>
-                <div class="grid gap-1">
+                <div class="lc-field w-64">
+                    <Label for="sync-password">Password</Label>
                     <Input
+                        id="sync-password"
                         name="password"
                         type="password"
-                        placeholder="Password"
                         autocomplete="current-password"
-                        class="w-56"
+                        :aria-invalid="!!errors.password"
                     />
                     <InputError :message="errors.password" />
                 </div>
-                <Button :disabled="processing">Reconnect</Button>
+                <Button type="submit" :disabled="processing">Reconnect</Button>
             </Form>
-        </div>
-        <div class="top-bar flex flex-row">
-            <Elbow
-                classList="left-bottom "
-                background="var(--panel-secondary-subtle)"
-            />
-            <BarWithTitle
-                classList="top text-4xl"
-                :background="'var(--panel-primary)'"
-                >The Conn</BarWithTitle
-            ><Bar
-                classList="top"
-                :background="'var(--panel-secondary-strong)'"
-            /><BarEnd
-                classList="right decorated top"
-                :background="'var(--panel-primary)'"
-            />
-        </div>
-        <div class="top-content flex flex-row">
-            <div class="flex flex-col">
-                <Element
-                    background="var(--panel-primary)"
-                    :button="false"
-                    :height="2"
-                ></Element>
-                <Element
-                    background="var(--tertiary)"
-                    style="color: var(--ink)"
-                    :button="true"
-                    @buttonPressed="topView = 'weather'"
-                    >Weather</Element
-                >
-                <Element
-                    background="var(--tertiary)"
-                    style="color: var(--ink)"
-                    :button="true"
-                    @buttonPressed="topView = 'todo'"
-                    >To Do</Element
-                >
-                <Element
-                    background="var(--tertiary)"
-                    style="color: var(--ink)"
-                    :button="true"
-                    @buttonPressed="topView = 'notes'"
-                    >Notes</Element
-                >
+        </Alert>
 
-                <Element
-                    background="var(--panel-secondary-strong)"
-                    :button="false"
-                ></Element>
-                <Element
-                    background="var(--panel-secondary-subtle)"
-                    :button="false"
-                ></Element>
-                <Element
-                    background="var(--panel-secondary-strong)"
-                    :button="false"
-                ></Element>
-                <Element
-                    background="var(--panel-secondary-subtle)"
-                    :button="false"
-                ></Element>
-            </div>
-            <div class="flex h-full w-full flex-col">
-                <Planner
-                    :tasks="page.props.auth.user.tasks as Task[]"
-                    :is-google-connected="page.props.isGoogleConnected"
-                    v-if="topView === 'todo'"
-                />
-                <NotesLog
-                    v-else-if="topView === 'notes'"
-                    :notes="page.props.notes"
-                    @open-todo="topView = 'todo'"
-                />
-                <div
-                    v-else
-                    class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
-                >
-                    <WeatherWidget class="col-span-1" />
-                </div>
-            </div>
-        </div>
-        <div class="bottom-bar flex flex-row">
-            <Elbow classList="left-top" background="var(--panel-secondary)" />
-            <Bar :background="'var(--panel-secondary-subtle)'" /><BarEnd
-                classList="right decorated"
-                :background="'var(--panel-secondary-subtle)'"
-            />
-        </div>
-        <div class="section-topper flex flex-row">
-            <Elbow
-                classList="left-bottom "
-                background="var(--panel-secondary-subtle)"
-            />
-            <Bar classList="top" :background="'var(--panel-primary)'"></Bar
-            ><Bar
-                classList="top"
-                :background="'var(--panel-secondary-strong)'"
-            /><BarEnd
-                classList="right decorated top"
-                :background="'var(--panel-primary)'"
-            />
-        </div>
-        <div class="bottom-content flex flex-row">
-            <div class="flex flex-col">
-                <Element
-                    background="var(--tertiary)"
-                    style="color: var(--ink)"
-                    :button="true"
-                    @buttonPressed="showModal = true"
-                    >Add Service</Element
-                >
-                <Element
-                    background="var(--error)"
-                    :button="true"
-                    @buttonPressed="factoryReset"
-                    >Factory Reset</Element
-                >
+        <Planner
+            v-if="topView === 'todo'"
+            :tasks="tasks"
+            :is-google-connected="page.props.isGoogleConnected"
+        />
+        <NotesLog
+            v-else-if="topView === 'notes'"
+            :notes="page.props.notes"
+            @open-todo="topView = 'todo'"
+        />
+        <WeatherWidget v-else />
 
-                <Element
-                    @click="logout"
-                    background="var(--panel-secondary)"
-                    :button="true"
-                    >Logout</Element
-                >
-                <Element
-                    background="var(--panel-secondary-strong)"
-                    :button="false"
-                    :height="2"
-                ></Element>
+        <ServiceContainer
+            ref="services"
+            :categories="page.props.categories"
+            :showModal="showModal"
+            @openModal="showModal = true"
+            @closeModal="closeModal"
+            @serviceAdded="showModal = false"
+        />
 
-                <Element
-                    background="var(--panel-secondary)"
-                    :button="false"
-                    :height="2"
-                ></Element>
+        <Section title="System">
+            <div class="lc-btn-group">
+                <Button variant="secondary" shape="cap-left" @click="logout"
+                    >Log out</Button
+                >
+                <Button
+                    variant="destructive"
+                    shape="cap-right"
+                    @click="factoryReset"
+                    >Factory reset</Button
+                >
             </div>
-            <div class="px-12 text-on-surface">
-                <ServiceContainer
-                    :categories="page.props.categories"
-                    :showModal="showModal"
-                    @closeModal="closeModal"
-                    @serviceAdded="showModal = false"
-                />
-            </div>
-        </div>
-        <div class="closer flex flex-row">
-            <Elbow classList="left-top" background="var(--panel-secondary)" />
-            <Bar :background="'var(--panel-secondary-subtle)'" /><BarEnd
-                classList="right decorated"
-                :background="'var(--panel-secondary-subtle)'"
-            />
-        </div>
-    </div>
+        </Section>
+    </Frame>
 </template>
 
 <script setup lang="ts">
 import { Form, router, usePage } from '@inertiajs/vue3';
 import axios from 'axios';
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref, useTemplateRef } from 'vue';
 
 import ServerConnectionController from '@/actions/App/Http/Controllers/ServerConnectionController';
 import InputError from '@/components/InputError.vue';
-import Bar from '@/components/lcars/Bar.vue';
-import BarEnd from '@/components/lcars/BarEnd.vue';
-import BarWithTitle from '@/components/lcars/BarWithTitle.vue';
-import Elbow from '@/components/lcars/Elbow.vue';
-import Element from '@/components/lcars/Element.vue';
+import Frame from '@/components/lcars/Frame.vue';
+import RailItem from '@/components/lcars/RailItem.vue';
+import Readout from '@/components/lcars/Readout.vue';
+import Section from '@/components/lcars/Section.vue';
 import NotesLog from '@/components/notes/NotesLog.vue';
 import ServiceContainer from '@/components/ServiceContainer.vue';
 import Planner from '@/components/todolist/Planner.vue';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import WeatherWidget from '@/components/WeatherWidget.vue';
+import { pad } from '@/lib/utils';
+import { edit as editProfile } from '@/routes/profile';
 import type { AppPageProps, Category, Event, Note, Task } from '@/types';
 
 const page = usePage<
@@ -235,7 +133,28 @@ onMounted(() => {
     runSync();
     setInterval(runSync, 5 * 60 * 1000);
 });
-const topView = ref<'todo' | 'weather' | 'notes'>('todo');
+
+const views = {
+    todo: { code: '01', title: 'To do' },
+    notes: { code: '02', title: 'Notes' },
+    weather: { code: '03', title: 'Weather' },
+} as const;
+const topView = ref<keyof typeof views>('todo');
+
+const tasks = computed(() => (page.props.auth.user.tasks ?? []) as Task[]);
+const openTaskCount = computed(() => tasks.value.filter((t) => !t.done).length);
+const noteCount = computed(
+    () => (page.props.notes ?? []).filter((n) => !n.archived).length,
+);
+const serviceCount = computed(() =>
+    (page.props.categories ?? []).reduce((n, c) => n + c.services.length, 0),
+);
+
+const services = useTemplateRef('services');
+const scrollToServices = () => {
+    services.value?.$el.scrollIntoView();
+};
+
 const runSync = async () => {
     try {
         await axios.post('/trigger-sync');
@@ -261,11 +180,3 @@ const closeModal = () => {
     showModal.value = false;
 };
 </script>
-
-<style scoped>
-.flex-container {
-    display: flex;
-    flex-direction: column;
-    min-height: 100dvh; /* Dynamic viewport height for mobile */
-}
-</style>

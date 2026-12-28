@@ -1,0 +1,118 @@
+/* LCARS tokens. See DESIGN.md.
+   Three layers: the blue palette (this app's own), the LCARS role tokens that
+   point at it, and the Tailwind/shadcn mapping in app.css. Components use the
+   roles, never the palette. */
+:root {
+    color-scheme: dark;
+
+    /* Palette: blues */
+    --indigo: #1034b1; /* decoration only: too dark for black text */
+    --signal-blue: #0056c5; /* decoration only: too dark for black text */
+    --sky: #67abff;
+    --pale-sky: #b1d9ff;
+    --cyan: #22d3ee;
+    --deep-cyan: #0891b2;
+    --pale-cyan: #a5f3fc;
+    --slate: #52526a;
+
+    /* Palette: status only */
+    --martian: #99cc33;
+    --honey: #ffcc99;
+    --pumpkin: #e63d00;
+
+    /* Palette: Red alert theme only */
+    --cardinal: #da2537;
+    --red-brown: #a52a2a;
+    --red-copper: #cc6666;
+    --washed-pumpkin: #ff7744;
+    --sand: #d29270;
+    --copper: #c16c3d;
+
+    /* Grounds and ink */
+    --ground: #000000;
+    --surface-100: #101321;
+    --surface-200: #1e1e2a;
+    --surface-300: var(--slate);
+    --ink: #ebf0ff;
+    --ink-muted: #aaa4ba;
+    --ink-on-color: #000000;
+
+    /* Roles */
+    --frame: var(--sky);
+    --action: var(--cyan);
+    --nav-a: var(--pale-sky);
+    --nav-b: var(--deep-cyan);
+    --nav-c: var(--sky);
+    --rail-fill: var(--indigo);
+    --highlight: var(--pale-cyan);
+    --accent: var(--pale-sky);
+    --seg-a: var(--indigo);
+    --seg-b: var(--signal-blue);
+    --signal-ok: var(--martian);
+    --signal-warn: var(--honey);
+    --signal-danger: var(--pumpkin);
+    --signal-info: var(--sky);
+    --focus: var(--ink);
+
+    /* Type */
+    --font-lcars: Antonio, 'Arial Narrow', 'Roboto Condensed', sans-serif;
+    --font-lcars-mono:
+        'Share Tech Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+    /* Spacing */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-12: 48px;
+
+    /* Shape */
+    --radius-none: 0;
+    --radius-pill: 999px;
+    --radius-elbow-outer: 56px;
+    --radius-elbow-inner: 28px;
+
+    /* Frame geometry */
+    --lfw: 240px;
+    --elbow-height: 96px;
+    --bar-thick: 32px;
+    --bar-thin: 12px;
+    --control-height: 44px;
+    --row-height: 40px;
+}
+
+/* Set data-theme="red-alert" on <html> for a critical state only. */
+:root[data-theme='red-alert'] {
+    --surface-100: #170808;
+    --surface-200: #271010;
+    --surface-300: #3c1818;
+    --ink-muted: #c9a9a9;
+    --frame: var(--pumpkin);
+    --action: var(--washed-pumpkin);
+    --nav-a: var(--red-copper);
+    --nav-b: var(--washed-pumpkin);
+    --nav-c: var(--sand);
+    --rail-fill: var(--copper);
+    --highlight: var(--copper);
+    --accent: var(--honey);
+    --seg-a: var(--cardinal);
+    --seg-b: var(--red-brown);
+}
+
+@media (max-width: 1100px) {
+    :root {
+        --lfw: 168px;
+    }
+}
+
+@media (max-width: 700px) {
+    :root {
+        --lfw: 88px;
+        --elbow-height: 72px;
+        --bar-thick: 24px;
+        --radius-elbow-outer: 40px;
+        --radius-elbow-inner: 20px;
+    }
+}

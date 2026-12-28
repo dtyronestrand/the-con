@@ -9,3 +9,8 @@ export function cn(...inputs: ClassValue[]) {
 export function toUrl(href: NonNullable<InertiaLinkProps['href']>) {
     return typeof href === 'string' ? href : href?.url;
 }
+
+/** Small counts read as two digits on the console: 3 becomes "03". */
+export function pad(count: number): string {
+    return String(count).padStart(2, '0');
+}

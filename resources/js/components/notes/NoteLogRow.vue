@@ -1,429 +1,386 @@
 <template>
-    <div class="border-b border-border">
+    <article>
         <!-- VIEW -->
         <div
             v-if="mode === 'view'"
-            class="group flex gap-4 px-1 py-[15px] hover:bg-surface-raised"
+            class="lc-raised flex flex-wrap gap-x-4 gap-y-3 bg-surface-100 py-3 pr-3 pl-6"
+            :style="nub"
         >
-            <div class="w-[100px] shrink-0 pt-[3px] font-mono text-xs text-neutral">
+            <div class="w-16 shrink-0 pt-1 font-mono text-sm text-readout">
                 {{ dateLine1 }}<br />{{ dateLine2 }}
             </div>
-            <div class="w-1 shrink-0" :style="{ background: note.color }"></div>
-            <div class="flex min-w-0 flex-1 flex-col gap-1.5">
-                <div class="flex flex-wrap items-baseline gap-2.5">
-                    <span
-                        v-if="note.pinned"
-                        class="font-mono text-xs text-tertiary"
-                        >★ PINNED</span
-                    >
-                    <span class="font-sans text-lg font-semibold text-on-surface">{{
-                        note.title || 'Untitled'
-                    }}</span>
+            <div class="flex min-w-0 flex-1 basis-60 flex-col gap-2">
+                <div class="flex flex-wrap items-center gap-3">
+                    <h3 class="text-xl font-semibold text-ink">
+                        {{ note.title || 'Untitled' }}
+                    </h3>
+                    <Status v-if="note.pinned" tone="info">Pinned</Status>
                 </div>
 
                 <div
                     v-if="note.content"
-                    class="max-w-[68ch] font-sans text-[15px] leading-relaxed text-on-surface/80"
+                    class="max-w-[68ch] text-ink"
                     v-html="note.content"
                 ></div>
 
                 <div
                     v-if="note.tasks.length || note.demoted_tasks.length"
-                    class="mt-0.5 flex flex-col gap-0.5 font-mono text-sm"
+                    class="lc-rows"
                 >
-                    <div
+                    <label
                         v-for="task in note.tasks"
                         :key="task.id"
-                        class="flex cursor-pointer items-center gap-2.5 px-2.5 py-0.5"
-                        :class="
-                            task.done
-                                ? 'bg-tertiary-subtle text-ink'
-                                : 'text-on-surface hover:bg-surface-overlay'
-                        "
-                        @click="toggleDone(task)"
+                        class="lc-row cursor-pointer flex-wrap py-1"
+                        :data-done="task.done"
                     >
-                        <span>{{ task.done ? '[x]' : '[ ]' }}</span>
-                        <span :class="{ 'line-through': task.done }">{{
-                            task.name
+                        <input
+                            type="checkbox"
+                            class="lc-check"
+                            :checked="task.done"
+                            @change="toggleDone(task)"
+                        />
+                        <span
+                            class="min-w-0 flex-1 basis-32"
+                            :class="{ 'line-through': task.done }"
+                            >{{ task.name }}</span
+                        >
+                        <span v-if="task.done" :class="metaClass"
+                            >Done {{ formatShort(task.updated_at) }}</span
+                        >
+                        <Status v-else-if="isOverdue(task)" tone="warn"
+                            >Overdue {{ formatShort(task.due_date) }}</Status
+                        >
+                        <span v-else-if="task.due_date" :class="metaClass">{{
+                            formatShort(task.due_date)
                         }}</span>
-                        <span
-                            v-if="task.done"
-                            class="ml-auto font-sans text-[11px] font-medium tracking-wide uppercase opacity-70"
-                            >Done · {{ formatShort(task.updated_at) }}</span
-                        >
-                        <span
-                            v-else-if="isOverdue(task)"
-                            class="ml-auto bg-neutral px-2 py-0.5 font-sans text-[11px] font-medium tracking-wide text-on-surface uppercase"
-                            >Overdue · {{ formatShort(task.due_date) }}</span
-                        >
-                        <span
-                            v-else-if="task.due_date"
-                            class="ml-auto font-sans text-[11px] font-medium tracking-wide text-on-surface/60 uppercase"
-                            >{{ formatShort(task.due_date) }}</span
-                        >
-                    </div>
+                    </label>
                     <div
                         v-for="(demoted, i) in note.demoted_tasks"
                         :key="'demoted-' + i"
-                        class="flex items-baseline gap-2.5 border-l-2 border-neutral px-2.5 py-0.5 font-sans"
+                        class="lc-row lc-row--empty flex-wrap py-1"
                     >
-                        <span class="text-[15px] text-on-surface/60">{{
-                            demoted.text
-                        }}</span>
-                        <span
-                            class="bg-neutral px-2 py-0.5 text-[11px] font-medium tracking-wide text-on-surface uppercase"
-                            >No longer a task</span
-                        >
-                        <span
-                            class="cursor-pointer text-[11px] font-medium tracking-wide text-tertiary uppercase hover:text-tertiary-strong"
+                        <span class="text-ink-muted">{{ demoted.text }}</span>
+                        <Status>No longer a task</Status>
+                        <button
+                            type="button"
+                            class="lc-link"
                             @click="promote(i)"
-                            >Make a task</span
                         >
+                            Make a task
+                        </button>
                     </div>
                 </div>
 
-                <div class="mt-0.5 font-mono text-xs text-neutral">
-                    <span v-for="t in note.tags" :key="t">#{{ t }} </span>
-                    <span v-if="note.tags.length && note.tasks.length">· </span>
-                    <span v-if="note.tasks.length" class="text-on-surface/60"
-                        >{{ note.tasks.length }} task<span
-                            v-if="note.tasks.length !== 1"
-                            >s</span
-                        ><span v-if="openCount">, {{ openCount }} open</span></span
-                    >
+                <div
+                    v-if="note.tags.length || note.tasks.length"
+                    class="font-mono text-sm text-ink-muted"
+                >
+                    {{ noteSummary }}
                 </div>
             </div>
-            <div
-                class="flex items-start gap-3.5 pt-1 font-sans text-[11px] font-medium tracking-wide text-on-surface/60 uppercase opacity-0 transition-opacity group-hover:opacity-100"
-            >
-                <span class="cursor-pointer hover:text-tertiary" @click="togglePin"
-                    >Pin</span
+            <div class="lc-btn-group self-start">
+                <Button
+                    variant="tertiary"
+                    size="sm"
+                    shape="cap-left"
+                    @click="togglePin"
+                    >{{ note.pinned ? 'Unpin' : 'Pin' }}</Button
                 >
-                <span class="cursor-pointer hover:text-on-surface" @click="enterEdit"
-                    >Edit</span
+                <Button
+                    variant="secondary"
+                    size="sm"
+                    shape="block"
+                    @click="enterEdit"
+                    >Edit</Button
                 >
-                <span
-                    class="cursor-pointer hover:text-on-surface"
+                <Button
+                    variant="destructive"
+                    size="sm"
+                    shape="cap-right"
                     @click="mode = 'deleting'"
-                    >Del</span
+                    >Delete</Button
                 >
             </div>
         </div>
 
         <!-- DELETE CONFIRM -->
-        <div
-            v-else-if="mode === 'deleting'"
-            class="my-1.5 flex flex-wrap items-center gap-5 bg-error px-4.5 py-4"
-        >
-            <div class="flex min-w-[380px] flex-1 flex-col gap-1.5">
-                <div
-                    class="font-display text-sm tracking-wide text-on-surface uppercase"
-                >
-                    {{ deleteHeadline }}
-                </div>
-                <div
-                    v-if="openTasks.length"
-                    class="max-w-[68ch] font-sans text-sm leading-normal text-on-surface/90"
-                >
-                    {{ openTaskNames }} still open and will disappear from To&nbsp;Do
-                    as well. This can't be undone.
-                </div>
-                <div v-else class="font-sans text-sm leading-normal text-on-surface/90">
-                    This can't be undone.
-                </div>
-            </div>
-            <div class="flex items-center gap-3">
-                <span
-                    v-if="note.tasks.length"
-                    class="cursor-pointer rounded-full border border-on-surface/50 px-4.5 py-2 font-sans text-[11px] font-semibold tracking-wide text-on-surface uppercase hover:bg-on-surface/15"
-                    @click="destroyNote(true)"
-                    >Keep the tasks</span
-                >
-                <span
-                    class="cursor-pointer px-3.5 py-2 font-sans text-[11px] font-semibold tracking-wide text-on-surface uppercase hover:underline"
+        <Alert v-else-if="mode === 'deleting'" variant="destructive">
+            <AlertTitle>{{ deleteHeadline }}</AlertTitle>
+            <AlertDescription>
+                <template v-if="openTasks.length"
+                    >{{ openTaskNames }} still open and will disappear from
+                    To&nbsp;do as well.
+                </template>
+                This can't be undone.
+            </AlertDescription>
+            <div class="lc-btn-group">
+                <Button
+                    variant="outline"
+                    shape="cap-left"
                     @click="mode = 'view'"
-                    >Cancel</span
+                    >Cancel</Button
                 >
-                <span
-                    class="cursor-pointer rounded-full bg-on-surface px-5 py-2.5 font-sans text-[11px] font-semibold tracking-wide text-error uppercase hover:bg-white"
+                <Button
+                    v-if="note.tasks.length"
+                    variant="secondary"
+                    shape="block"
+                    @click="destroyNote(true)"
+                    >Keep the tasks</Button
+                >
+                <Button
+                    variant="destructive"
+                    shape="cap-right"
                     @click="destroyNote(false)"
-                    >Delete all</span
+                    >{{ note.tasks.length ? 'Delete all' : 'Delete' }}</Button
                 >
             </div>
-        </div>
+        </Alert>
 
         <!-- EDITING -->
         <div
             v-else
-            class="my-1.5 flex gap-4 border-l-4 border-tertiary bg-surface-overlay px-4.5 py-4"
+            class="lc-raised flex flex-wrap gap-x-4 gap-y-3 bg-surface-100 py-4 pr-4 pl-6"
+            :style="nub"
         >
-            <div class="w-[96px] shrink-0 pt-1.5 font-mono text-xs text-neutral">
+            <div class="w-16 shrink-0 pt-1 font-mono text-sm text-readout">
                 {{ dateLine1 }}<br />{{ dateLine2 }}
             </div>
-            <div class="flex min-w-0 flex-1 flex-col gap-3">
-                <input
-                    v-model="draft.title"
-                    type="text"
-                    placeholder="Untitled"
-                    class="w-full border-0 border-b border-tertiary bg-surface-raised px-2.5 py-2 font-sans text-xl font-semibold text-on-surface outline-none"
-                />
+            <div class="flex min-w-0 flex-1 basis-60 flex-col gap-6">
+                <div class="lc-field max-w-none">
+                    <Label :for="`note-title-${note.id}`">Title</Label>
+                    <Input
+                        :id="`note-title-${note.id}`"
+                        v-model="draft.title"
+                        type="text"
+                        placeholder="Untitled"
+                    />
+                </div>
 
-                <div class="flex items-center gap-2">
+                <div>
                     <QuillEditor
                         v-model:content="draft.content"
                         contentType="html"
                         theme="snow"
                         :toolbar="quillToolbar"
-                        class="min-w-0 flex-1"
                     />
-                    <button
-                        type="button"
-                        class="shrink-0 self-start bg-tertiary-subtle px-2 py-1 font-mono text-xs text-ink"
-                        @click="focusNewTask"
-                    >
-                        [&nbsp;]&nbsp;task
-                    </button>
                 </div>
 
-                <div class="flex flex-col gap-2 bg-surface-raised px-4 py-3.5">
+                <div class="lc-rows">
+                    <p class="lc-field__label mb-1">Tasks</p>
                     <div
                         v-for="task in note.tasks"
                         :key="task.id"
-                        class="flex flex-col gap-2.5"
+                        class="lc-rows"
                     >
                         <div
-                            class="flex cursor-pointer items-center gap-2.5 px-2.5 py-1 font-mono text-sm"
-                            :class="
-                                task.done
-                                    ? 'bg-tertiary-subtle text-ink'
-                                    : 'text-on-surface hover:bg-surface-overlay'
-                            "
-                            @click="toggleDone(task)"
+                            class="lc-row flex-wrap py-1"
+                            :data-done="task.done"
                         >
-                            <span>{{ task.done ? '[x]' : '[ ]' }}</span>
-                            <span
-                                class="flex-1"
-                                :class="{ 'line-through': task.done }"
-                                >{{ task.name }}</span
+                            <label
+                                class="flex min-w-0 flex-1 basis-40 cursor-pointer items-center gap-3"
                             >
-                            <span
-                                class="font-sans text-[11px] font-medium tracking-wide uppercase opacity-70"
-                                >Task #{{ task.id
-                                }}<span v-if="task.done">
-                                    · done {{ formatShort(task.updated_at) }}</span
-                                ></span
+                                <input
+                                    type="checkbox"
+                                    class="lc-check"
+                                    :checked="task.done"
+                                    @change="toggleDone(task)"
+                                />
+                                <span :class="{ 'line-through': task.done }">{{
+                                    task.name
+                                }}</span>
+                            </label>
+                            <span v-if="task.done" :class="metaClass"
+                                >Done {{ formatShort(task.updated_at) }}</span
                             >
+                            <template v-else>
+                                <Status v-if="isOverdue(task)" tone="warn"
+                                    >Overdue</Status
+                                >
+                                <button
+                                    type="button"
+                                    class="lc-link"
+                                    :aria-expanded="dueOpenFor === task.id"
+                                    @click="
+                                        dueOpenFor =
+                                            dueOpenFor === task.id
+                                                ? null
+                                                : task.id
+                                    "
+                                >
+                                    {{
+                                        task.due_date
+                                            ? formatShort(task.due_date)
+                                            : 'Set due date'
+                                    }}
+                                </button>
+                                <button
+                                    type="button"
+                                    class="lc-link"
+                                    @click="unlink(task)"
+                                >
+                                    Unlink
+                                </button>
+                            </template>
                         </div>
 
                         <div
                             v-if="!task.done && dueOpenFor === task.id"
-                            class="flex flex-col gap-2.5 border-l-2 border-tertiary bg-surface px-3 py-2.5"
-                            @click.stop
+                            class="flex flex-wrap items-center gap-3 bg-ground py-3 pl-6"
                         >
-                            <div class="flex flex-wrap items-center gap-2.5">
-                                <span
-                                    class="font-sans text-[11px] font-medium tracking-wide text-on-surface/60 uppercase"
-                                    >Due</span
-                                >
-                                <span
-                                    v-if="task.due_date"
-                                    class="bg-panel-secondary-strong px-2.5 py-1 font-mono text-[13px] text-on-surface"
-                                    >{{ formatShort(task.due_date) }}</span
-                                >
-                                <button
-                                    type="button"
-                                    class="px-2.5 py-1 font-mono text-[13px] text-on-surface/60 hover:bg-surface-overlay hover:text-on-surface"
+                            <div class="lc-btn-group">
+                                <Button
+                                    variant="secondary"
+                                    size="sm"
+                                    shape="cap-left"
                                     @click="setDue(task, todayIso())"
+                                    >Today</Button
                                 >
-                                    Today
-                                </button>
-                                <button
-                                    type="button"
-                                    class="px-2.5 py-1 font-mono text-[13px] text-on-surface/60 hover:bg-surface-overlay hover:text-on-surface"
+                                <Button
+                                    variant="secondary"
+                                    size="sm"
+                                    shape="block"
                                     @click="setDue(task, tomorrowIso())"
+                                    >Tomorrow</Button
                                 >
-                                    Tomorrow
-                                </button>
-                                <input
-                                    type="date"
-                                    class="border border-border bg-surface px-1.5 py-1 font-mono text-xs text-on-surface"
-                                    :value="task.due_date ?? ''"
-                                    @change="
-                                        setDue(
-                                            task,
-                                            ($event.target as HTMLInputElement).value ||
-                                                null,
-                                        )
-                                    "
-                                />
-                                <button
-                                    type="button"
-                                    class="px-2.5 py-1 font-mono text-[13px] text-on-surface/60 hover:bg-surface-overlay hover:text-on-surface"
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    shape="cap-right"
                                     @click="setDue(task, null)"
-                                >
-                                    Clear
-                                </button>
-                            </div>
-                            <div class="flex items-center gap-3.5">
-                                <span
-                                    class="font-sans text-[11px] font-medium tracking-wide text-on-surface/60 uppercase"
-                                    >Calendar</span
-                                >
-                                <span
-                                    class="ml-auto cursor-pointer font-sans text-[11px] font-medium tracking-wide text-on-surface/60 uppercase hover:text-on-surface"
-                                    @click="$emit('open-todo')"
-                                    >Open in To&nbsp;Do</span
-                                >
-                                <span
-                                    class="cursor-pointer font-sans text-[11px] font-medium tracking-wide text-on-surface/60 uppercase hover:text-on-surface"
-                                    @click="unlink(task)"
-                                    >Unlink</span
+                                    >Clear</Button
                                 >
                             </div>
-                        </div>
-                        <div
-                            v-else-if="!task.done"
-                            class="flex items-center gap-2.5 pl-2.5"
-                        >
-                            <button
-                                v-if="!task.due_date"
-                                type="button"
-                                class="border border-dashed border-border px-1.5 py-0.5 font-sans text-[11px] font-medium tracking-wide text-on-surface/60 uppercase"
-                                @click="dueOpenFor = task.id"
-                            >
-                                + Due
-                            </button>
-                            <button
-                                v-else
-                                type="button"
-                                class="font-sans text-[11px] font-medium tracking-wide uppercase"
-                                :class="
-                                    isOverdue(task)
-                                        ? 'bg-neutral px-2 py-0.5 text-on-surface'
-                                        : 'text-on-surface/60'
+                            <input
+                                type="date"
+                                class="lc-input w-52"
+                                :aria-label="`Due date for ${task.name}`"
+                                :value="task.due_date ?? ''"
+                                @change="
+                                    setDue(
+                                        task,
+                                        ($event.target as HTMLInputElement)
+                                            .value || null,
+                                    )
                                 "
-                                @click="dueOpenFor = task.id"
+                            />
+                            <button
+                                type="button"
+                                class="lc-link"
+                                @click="$emit('open-todo')"
                             >
-                                <span v-if="isOverdue(task)">Overdue · </span
-                                >{{ formatShort(task.due_date) }}
+                                Open in To&nbsp;do
                             </button>
-                            <span
-                                class="cursor-pointer font-sans text-[11px] font-medium tracking-wide text-on-surface/60 uppercase hover:text-on-surface"
-                                @click="unlink(task)"
-                                >Unlink</span
-                            >
                         </div>
                     </div>
 
                     <div
                         v-for="(demoted, i) in note.demoted_tasks"
                         :key="'demoted-' + i"
-                        class="flex items-baseline gap-2.5 border-l-2 border-neutral px-2.5 py-1 font-mono text-sm"
+                        class="lc-row lc-row--empty flex-wrap py-1"
                     >
-                        <span class="text-[15px] text-on-surface/60">{{
-                            demoted.text
-                        }}</span>
-                        <span
-                            class="bg-neutral px-2 py-0.5 font-sans text-[11px] font-medium tracking-wide text-on-surface uppercase"
-                            >No longer a task</span
-                        >
-                        <span
-                            class="cursor-pointer font-sans text-[11px] font-medium tracking-wide text-tertiary uppercase hover:text-tertiary-strong"
+                        <span class="text-ink-muted">{{ demoted.text }}</span>
+                        <Status>No longer a task</Status>
+                        <button
+                            type="button"
+                            class="lc-link"
                             @click="promote(i)"
-                            >Make a task</span
                         >
+                            Make a task
+                        </button>
                     </div>
 
-                    <div
-                        class="flex items-center gap-2.5 px-2.5 py-1 font-mono text-sm text-on-surface/60"
-                    >
-                        <span>[ ]</span>
-                        <input
-                            ref="newTaskInput"
-                            v-model="newTaskName"
-                            type="text"
-                            placeholder="new task…"
-                            class="flex-1 bg-transparent text-on-surface outline-none placeholder:text-on-surface/40"
-                            @keydown.enter="addTask"
-                        />
-                    </div>
+                    <input
+                        v-model="newTaskName"
+                        type="text"
+                        placeholder="Add task"
+                        aria-label="Add task to this note"
+                        class="lc-row w-full placeholder:text-ink-muted focus:outline-2 focus:-outline-offset-2 focus:outline-ring"
+                        @keydown.enter="addTask"
+                    />
                 </div>
 
-                <div class="flex flex-wrap items-center gap-3.5">
-                    <div class="flex flex-wrap items-center gap-1.5">
-                        <span
-                            v-for="(t, i) in draft.tags"
-                            :key="t"
-                            class="flex items-center gap-2 bg-neutral px-2.5 py-1 font-mono text-[13px] text-on-surface"
-                        >
-                            #{{ t
-                            }}<span
-                                class="cursor-pointer text-panel-secondary-subtle"
+                <div class="flex flex-wrap items-end gap-x-8 gap-y-4">
+                    <div class="lc-field">
+                        <Label :for="`note-tag-${note.id}`">Tags</Label>
+                        <div v-if="draft.tags.length" class="lc-btn-group">
+                            <Button
+                                v-for="(t, i) in draft.tags"
+                                :key="t"
+                                variant="secondary"
+                                size="sm"
+                                shape="block"
+                                :aria-label="`Remove tag ${t}`"
                                 @click="draft.tags.splice(i, 1)"
-                                >×</span
+                                >{{ t }} ×</Button
                             >
-                        </span>
-                        <input
+                        </div>
+                        <Input
+                            :id="`note-tag-${note.id}`"
                             v-model="newTag"
                             type="text"
-                            placeholder="type a tag…"
-                            class="border border-dashed border-border px-2.5 py-1 font-mono text-[13px] text-on-surface/60 outline-none placeholder:text-on-surface/60"
+                            placeholder="Add tag"
                             @keydown.enter.prevent="addTag"
                         />
                     </div>
-                    <div class="ml-auto flex items-center gap-2">
+                    <div
+                        class="lc-field"
+                        role="group"
+                        :aria-labelledby="`note-color-${note.id}`"
+                    >
                         <span
-                            class="font-sans text-[11px] font-medium tracking-wide text-on-surface/60 uppercase"
+                            :id="`note-color-${note.id}`"
+                            class="lc-field__label"
                             >Color</span
                         >
-                        <span
-                            v-for="c in colorOptions"
-                            :key="c"
-                            class="h-3.5 w-3.5 cursor-pointer"
-                            :style="{
-                                background: c,
-                                outline:
-                                    draft.color === c
-                                        ? '2px solid var(--tertiary)'
-                                        : 'none',
-                                outlineOffset: '2px',
-                            }"
-                            @click="draft.color = c"
-                        ></span>
+                        <div class="flex gap-1">
+                            <button
+                                v-for="c in colorOptions"
+                                :key="c.value"
+                                type="button"
+                                class="h-11 w-11 cursor-pointer border-ink focus-visible:outline-3 focus-visible:outline-ring"
+                                :class="{ 'border-4': draft.color === c.value }"
+                                :style="{ background: c.value }"
+                                :aria-label="c.name"
+                                :aria-pressed="draft.color === c.value"
+                                @click="draft.color = c.value"
+                            ></button>
+                        </div>
                     </div>
                 </div>
 
-                <div
-                    class="flex items-center gap-4 border-t border-border pt-3.5"
-                >
-                    <span
-                        class="cursor-pointer font-sans text-[11px] font-medium tracking-wide text-on-surface/60 uppercase hover:text-tertiary"
-                        @click="togglePin"
-                        >Pin</span
-                    >
-                    <span
-                        class="cursor-pointer font-sans text-[11px] font-medium tracking-wide text-on-surface/60 uppercase hover:text-on-surface"
-                        @click="toggleArchive"
-                        >Archive</span
-                    >
-                    <span
-                        class="cursor-pointer font-sans text-[11px] font-medium tracking-wide text-on-surface/60 uppercase hover:text-on-surface"
-                        @click="mode = 'deleting'"
-                        >Delete</span
-                    >
-                    <span
-                        class="ml-auto font-mono text-xs text-neutral"
-                        >{{ autosaveLabel }}</span
-                    >
-                    <span
-                        class="cursor-pointer rounded-full bg-tertiary px-4.5 py-2 font-sans text-[11px] font-semibold tracking-wide text-ink uppercase hover:bg-tertiary-strong"
-                        @click="mode = 'view'"
-                        >Done</span
-                    >
+                <div class="flex flex-wrap items-center gap-4">
+                    <div class="lc-btn-group">
+                        <Button shape="cap-left" @click="mode = 'view'"
+                            >Done</Button
+                        >
+                        <Button
+                            variant="tertiary"
+                            shape="block"
+                            @click="togglePin"
+                            >{{ note.pinned ? 'Unpin' : 'Pin' }}</Button
+                        >
+                        <Button
+                            variant="outline"
+                            shape="block"
+                            @click="toggleArchive"
+                            >{{
+                                note.archived ? 'Unarchive' : 'Archive'
+                            }}</Button
+                        >
+                        <Button
+                            variant="destructive"
+                            shape="cap-right"
+                            @click="mode = 'deleting'"
+                            >Delete</Button
+                        >
+                    </div>
+                    <span class="font-mono text-sm text-ink-muted">{{
+                        autosaveLabel
+                    }}</span>
                 </div>
             </div>
         </div>
-    </div>
+    </article>
 </template>
 
 <script setup lang="ts">
@@ -432,12 +389,17 @@ import { QuillEditor } from '@vueup/vue-quill';
 import '@vueup/vue-quill/dist/vue-quill.snow.css';
 import dayjs from 'dayjs';
 import { debounce } from 'lodash';
-import { computed, nextTick, reactive, ref, watch } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 
+import Status from '@/components/lcars/Status.vue';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import type { AppPageProps, Note, Task } from '@/types';
 
 const props = defineProps<{ note: Note }>();
-const emit = defineEmits<{ (e: 'open-todo'): void }>();
+defineEmits<{ (e: 'open-todo'): void }>();
 
 const page = usePage<AppPageProps>();
 
@@ -445,10 +407,16 @@ const mode = ref<'view' | 'editing' | 'deleting'>('view');
 const dueOpenFor = ref<Task['id'] | null>(null);
 const newTaskName = ref('');
 const newTag = ref('');
-const newTaskInput = ref<HTMLInputElement | null>(null);
 const lastSavedAt = ref<Date | null>(null);
 
-const colorOptions = ['#1034b1', '#0056c5', '#67abff', '#b1d9ff'];
+const metaClass =
+    'ml-auto text-xs font-semibold tracking-[0.1em] whitespace-nowrap uppercase';
+const colorOptions = [
+    { name: 'Indigo', value: '#1034b1' },
+    { name: 'Signal blue', value: '#0056c5' },
+    { name: 'Sky', value: '#67abff' },
+    { name: 'Pale sky', value: '#b1d9ff' },
+];
 const quillToolbar = [
     ['bold', 'italic', 'underline'],
     [{ list: 'bullet' }, { list: 'ordered' }],
@@ -462,8 +430,27 @@ const draft = reactive({
     color: props.note.color,
 });
 
+// The note's color is the nub down the left edge of its row.
+const nub = computed(() => ({
+    boxShadow: `inset 8px 0 0 ${mode.value === 'editing' ? draft.color : props.note.color}`,
+}));
+
 const openTasks = computed(() => props.note.tasks.filter((t) => !t.done));
 const openCount = computed(() => openTasks.value.length);
+
+const noteSummary = computed(() => {
+    const { tags, tasks } = props.note;
+    const parts = tags.length ? [tags.map((t) => `#${t}`).join(' ')] : [];
+
+    if (tasks.length) {
+        const open = openCount.value ? `, ${openCount.value} open` : '';
+        parts.push(
+            `${tasks.length} task${tasks.length === 1 ? '' : 's'}${open}`,
+        );
+    }
+
+    return parts.join(' · ');
+});
 
 const dateLine1 = computed(() =>
     dayjs(props.note.created_at).format('DD MMM').toUpperCase(),
@@ -478,7 +465,12 @@ const deleteHeadline = computed(() =>
 const openTaskNames = computed(() => {
     const names = openTasks.value.map((t) => `“${t.name}”`);
     if (names.length <= 1) return names.join('') + (names.length ? ' is' : '');
-    return names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] + ' are';
+    return (
+        names.slice(0, -1).join(', ') +
+        ' and ' +
+        names[names.length - 1] +
+        ' are'
+    );
 });
 
 const autosaveLabel = computed(() =>
@@ -491,7 +483,11 @@ function formatShort(d?: string | null) {
     return d ? dayjs(d).format('DD MMM') : '';
 }
 function isOverdue(task: Task) {
-    return !task.done && !!task.due_date && dayjs(task.due_date).isBefore(dayjs(), 'day');
+    return (
+        !task.done &&
+        !!task.due_date &&
+        dayjs(task.due_date).isBefore(dayjs(), 'day')
+    );
 }
 function todayIso() {
     return dayjs().format('YYYY-MM-DD');
@@ -517,7 +513,10 @@ const saveNote = debounce(() => {
             tags: draft.tags,
             color: draft.color,
         },
-        { preserveScroll: true, onSuccess: () => (lastSavedAt.value = new Date()) },
+        {
+            preserveScroll: true,
+            onSuccess: () => (lastSavedAt.value = new Date()),
+        },
     );
 }, 500);
 
@@ -596,22 +595,4 @@ function promote(index: number) {
         { preserveScroll: true },
     );
 }
-
-function focusNewTask() {
-    nextTick(() => newTaskInput.value?.focus());
-}
 </script>
-
-<style scoped>
-:deep(.ql-toolbar),
-:deep(.ql-container) {
-    border: none !important;
-    background: var(--surface-raised);
-}
-:deep(.ql-editor) {
-    color: var(--on-surface);
-    font-family: 'IBM Plex Sans', sans-serif;
-    font-size: 15px;
-    min-height: 4rem;
-}
-</style>

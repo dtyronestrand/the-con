@@ -23,10 +23,10 @@ import { store } from '@/routes/register';
             v-bind="store.form()"
             :reset-on-success="['password', 'password_confirmation']"
             v-slot="{ errors, processing }"
-            class="flex flex-col gap-6 text-white"
+            class="flex flex-col gap-6"
         >
             <div class="grid gap-6">
-                <div class="grid gap-2">
+                <div class="lc-field">
                     <Label for="name">Name</Label>
                     <Input
                         id="name"
@@ -37,11 +37,12 @@ import { store } from '@/routes/register';
                         autocomplete="name"
                         name="name"
                         placeholder="Full name"
+                        :aria-invalid="!!errors.name"
                     />
                     <InputError :message="errors.name" />
                 </div>
 
-                <div class="grid gap-2">
+                <div class="lc-field">
                     <Label for="email">Email address</Label>
                     <Input
                         id="email"
@@ -51,11 +52,12 @@ import { store } from '@/routes/register';
                         autocomplete="email"
                         name="email"
                         placeholder="email@example.com"
+                        :aria-invalid="!!errors.email"
                     />
                     <InputError :message="errors.email" />
                 </div>
 
-                <div class="grid gap-2">
+                <div class="lc-field">
                     <Label for="password">Password</Label>
                     <Input
                         id="password"
@@ -65,11 +67,12 @@ import { store } from '@/routes/register';
                         autocomplete="new-password"
                         name="password"
                         placeholder="Password"
+                        :aria-invalid="!!errors.password"
                     />
                     <InputError :message="errors.password" />
                 </div>
 
-                <div class="grid gap-2">
+                <div class="lc-field">
                     <Label for="password_confirmation">Confirm password</Label>
                     <Input
                         id="password_confirmation"
@@ -79,13 +82,14 @@ import { store } from '@/routes/register';
                         autocomplete="new-password"
                         name="password_confirmation"
                         placeholder="Confirm password"
+                        :aria-invalid="!!errors.password_confirmation"
                     />
                     <InputError :message="errors.password_confirmation" />
                 </div>
 
                 <Button
                     type="submit"
-                    class="mt-2 w-full"
+                    class="self-start"
                     tabindex="5"
                     :disabled="processing"
                     data-test="register-user-button"
@@ -107,9 +111,3 @@ import { store } from '@/routes/register';
         </Form>
     </AuthBase>
 </template>
-<style scoped>
-input {
-    background: white;
-    color: black;
-}
-</style>

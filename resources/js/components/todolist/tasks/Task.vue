@@ -1,34 +1,36 @@
 <template>
-    <div
-        :class="{ done: props.task.done }"
-        class="group col-span-2 flex cursor-pointer flex-row justify-between border-b border-panel-primary text-on-surface"
-    >
-        <p @click="openModal(props.task)" role="button">
+    <div class="lc-row" :data-done="props.task.done">
+        <button
+            type="button"
+            class="min-w-0 flex-1 cursor-pointer self-stretch truncate text-left focus-visible:outline-2 focus-visible:outline-current"
+            :class="{ 'line-through': props.task.done }"
+            :title="props.task.name"
+            @click="openModal(props.task)"
+        >
             {{ props.task.name }}
-        </p>
-        <Checkmark
-            :checked="checkedValue"
+        </button>
+        <input
             type="checkbox"
-            class="opacity-0 group-hover:opacity-100"
-            @updateChecked="handleTaskStatus"
+            class="lc-check"
+            :checked="props.task.done"
+            :aria-label="`${props.task.name} done`"
+            @change="handleTaskStatus"
+        />
+        <TaskModal
+            v-if="selectedTask"
+            :task="selectedTask"
+            @close="closeModal"
+            @updateTask="handleTask"
         />
     </div>
-    <!-- Modal -->
-    <TaskModal
-        v-if="selectedTask"
-        :task="selectedTask"
-        @close="closeModal"
-        @updateTask="handleTask"
-    />
 </template>
 
 <script setup lang="ts">
 import { router, usePage } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 
 import type { Task } from '@/types';
 
-import Checkmark from './Checkmark.vue';
 import TaskModal from './TaskModal.vue';
 
 interface Props {
@@ -39,7 +41,6 @@ const props = defineProps<Props>();
 const selectedTask = ref<Task | null>(null);
 const page = usePage();
 
-const checkedValue = computed(() => props.task.done);
 const handleTaskStatus = () => {
     const updatedTask = {
         ...props.task,
@@ -77,10 +78,3 @@ const closeModal = () => {
     selectedTask.value = null;
 };
 </script>
-
-<style scoped>
-.done {
-    text-decoration: line-through;
-    color: var(--color-neutral-300);
-}
-</style>

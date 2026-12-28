@@ -32,7 +32,7 @@ const inputEmail = ref(props.email);
             v-slot="{ errors, processing }"
         >
             <div class="grid gap-6">
-                <div class="grid gap-2">
+                <div class="lc-field">
                     <Label for="email">Email</Label>
                     <Input
                         id="email"
@@ -40,27 +40,27 @@ const inputEmail = ref(props.email);
                         name="email"
                         autocomplete="email"
                         v-model="inputEmail"
-                        class="mt-1 block w-full"
                         readonly
+                        :aria-invalid="!!errors.email"
                     />
-                    <InputError :message="errors.email" class="mt-2" />
+                    <InputError :message="errors.email" />
                 </div>
 
-                <div class="grid gap-2">
+                <div class="lc-field">
                     <Label for="password">Password</Label>
                     <Input
                         id="password"
                         type="password"
                         name="password"
                         autocomplete="new-password"
-                        class="mt-1 block w-full"
                         autofocus
                         placeholder="Password"
+                        :aria-invalid="!!errors.password"
                     />
                     <InputError :message="errors.password" />
                 </div>
 
-                <div class="grid gap-2">
+                <div class="lc-field">
                     <Label for="password_confirmation">
                         Confirm Password
                     </Label>
@@ -69,15 +69,15 @@ const inputEmail = ref(props.email);
                         type="password"
                         name="password_confirmation"
                         autocomplete="new-password"
-                        class="mt-1 block w-full"
                         placeholder="Confirm password"
+                        :aria-invalid="!!errors.password_confirmation"
                     />
                     <InputError :message="errors.password_confirmation" />
                 </div>
 
                 <Button
                     type="submit"
-                    class="mt-4 w-full"
+                    class="self-start"
                     :disabled="processing"
                     data-test="reset-password-button"
                 >
