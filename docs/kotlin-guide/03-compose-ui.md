@@ -35,7 +35,6 @@ include(":core", ":shared", ":desktopApp")
 ```kotlin
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
-    alias(libs.plugins.androidKmpLibrary)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
 }
@@ -43,11 +42,6 @@ plugins {
 kotlin {
     jvm()
     wasmJs { browser() }
-    android {
-        namespace = "thecon.shared"
-        compileSdk = 37
-        minSdk = 26
-    }
     listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
         target.binaries.framework {
             baseName = "Shared"
@@ -75,7 +69,7 @@ kotlin {
 }
 ```
 
-The `android` block needs the Android SDK. IntelliJ writes its location to `local.properties`. `iosArm64` is a real iPhone and `iosSimulatorArm64` is the simulator on an Apple Silicon Mac.
+Create `shared/build.gradle.kts` and `desktopApp/build.gradle.kts` (shown in step 5), then reload Gradle as in chapter 1. Android is missing on purpose: it needs the Android SDK, so you add it in chapter 9. `iosArm64` is a real iPhone and `iosSimulatorArm64` is the simulator on an Apple Silicon Mac.
 
 ## Step 2: the theme
 

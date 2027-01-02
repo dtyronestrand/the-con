@@ -2,45 +2,63 @@
 
 **Goal:** a Gradle project with one module that compiles for every platform and runs a test.
 
-## Install
+Follow the steps in order. Everything happens inside IntelliJ IDEA. You don't install Gradle, and you don't need the command line.
 
-- **IntelliJ IDEA** or **Android Studio**, with the **Kotlin Multiplatform** plugin.
-- **JDK 21.** Gradle and the desktop app run on it.
-- **Android SDK platform 37.** Android Studio installs it from *Settings > Languages & Frameworks > Android SDK*.
-- **Xcode 27**, on a Mac, only when you reach iOS in chapter 9.
+## Step 1: install IntelliJ IDEA
 
-## What Gradle is
+Download it from [jetbrains.com/idea](https://www.jetbrains.com/idea/download/) and open it. The free features are enough.
 
-Gradle does the work of Composer, npm and Vite together: it downloads libraries, compiles and runs tasks.
+That is the only thing to install now. Java comes in step 2, from inside IntelliJ. Android Studio and Xcode can wait until chapter 9.
 
-| You know | Gradle |
+## Step 2: create the project
+
+On the welcome screen, click **New Project**. If another project is open, use **File > New > Project**. Choose **Kotlin** in the list on the left, then fill in the form:
+
+| Field | What to enter |
 | --- | --- |
-| `composer.json` | `build.gradle.kts`, one per module |
-| Version constraints | `gradle/libs.versions.toml`, the version catalog |
-| `php artisan ...` | `./gradlew ...` |
-| A package in a monorepo | A module, named with a colon: `:core` |
+| Name | `kmp` |
+| Location | The folder of this repository, `the-con` |
+| Create Git repository | Off. The folder is already in one |
+| Build system | **Gradle** |
+| JDK | **21**. If it isn't in the list, choose **Download JDK**, then version 21 |
+| Gradle DSL | **Kotlin** |
+| Add sample code | Off |
 
-The `.kts` build files are Kotlin code. You are already writing Kotlin when you edit them.
+Leave everything else as it is and click **Create**. Labels can differ a little between IntelliJ versions.
 
-## What "multiplatform" means
+IntelliJ now downloads Gradle and prepares the project. Wait until the progress bar at the bottom right is gone. You should have this:
 
-A **target** is something Kotlin compiles to: JVM bytecode for desktop and Android, native code for iOS, WebAssembly for browsers. A **source set** is a folder of code that belongs to some targets. Code in `commonMain` compiles for all of them, so it can only use what exists on all of them: no `java.io.File`, no browser `window`. Code in `jvmMain` or `iosMain` sees that platform's own APIs.
-
-Your aim is to keep nearly everything in `commonMain`.
-
-## Steps
-
-You can generate a project at [kmp.jetbrains.com](https://kmp.jetbrains.com), and it is worth looking at one. Here you build it by hand, because then every line has a reason you know.
-
-**1. Create the folder** and add the Gradle wrapper. The wrapper is a script that downloads the right Gradle version, so everyone uses the same one. IntelliJ creates it for a new Gradle project. If you have Gradle installed, you can also run:
-
-```bash
-gradle wrapper --gradle-version 9.8.1
+```text
+the-con/
+  app/                      your Laravel app, untouched
+  kmp/                      the new project
+    build.gradle.kts
+    settings.gradle.kts
+    gradle.properties
+    gradlew, gradlew.bat
+    gradle/wrapper/gradle-wrapper.properties
+    src/
 ```
 
-Add `build/`, `.gradle/`, `.kotlin/`, `.idea/`, `local.properties` and `server.db` to `.gitignore`.
+From here on, every path in this guide starts inside `kmp/`.
 
-**2. Tell Gradle where libraries come from and which modules exist.**
+## Step 3: set the Gradle version
+
+`gradlew` is the **Gradle wrapper**, a small script that downloads Gradle for this project. That is why you never install it. The version is in `gradle/wrapper/gradle-wrapper.properties`. Open that file and change only this line:
+
+```properties
+distributionUrl=https\://services.gradle.org/distributions/gradle-9.8.1-bin.zip
+```
+
+If there is a line that starts with `distributionSha256Sum`, delete it. It belongs to the old version.
+
+## Step 4: fill in the project files
+
+Paste these files. They are settings, so there is little to learn from typing them. The explanations come after the checkpoint.
+
+**Delete the `src` folder** in `kmp/`. Your code will live in modules instead.
+
+**Replace everything** in these three files with the following:
 
 **`settings.gradle.kts`**
 
@@ -64,7 +82,29 @@ rootProject.name = "the-con-kmp"
 include(":core")
 ```
 
-**3. Add the version catalog.** This one covers the whole guide. Entries you have not used yet do nothing.
+**`build.gradle.kts`**
+
+```kotlin
+plugins {
+    alias(libs.plugins.kotlinMultiplatform) apply false
+    alias(libs.plugins.kotlinJvm) apply false
+    alias(libs.plugins.kotlinSerialization) apply false
+    alias(libs.plugins.composeMultiplatform) apply false
+    alias(libs.plugins.composeCompiler) apply false
+    alias(libs.plugins.androidApplication) apply false
+    alias(libs.plugins.androidKmpLibrary) apply false
+    alias(libs.plugins.sqldelight) apply false
+}
+```
+
+**`gradle.properties`**
+
+```properties
+org.gradle.jvmargs=-Xmx4g
+kotlin.code.style=official
+```
+
+**Create a new file.** Right-click the `gradle` folder, choose **New > File** and name it `libs.versions.toml`:
 
 **`gradle/libs.versions.toml`**
 
@@ -133,33 +173,20 @@ androidKmpLibrary = { id = "com.android.kotlin.multiplatform.library", version.r
 sqldelight = { id = "app.cash.sqldelight", version.ref = "sqldelight" }
 ```
 
-These versions were the current stable set that work together when this was written. Kotlin, Gradle and the Android plugin depend on each other's versions, so upgrade them together and check the [compatibility table](https://kotlinlang.org/docs/multiplatform/multiplatform-compatibility-guide.html) first.
+**Open `.gitignore`** in `kmp/`, or create it, and make sure it has these lines:
 
-**4. Declare the plugins once at the root.** `apply false` means "make this available, but don't use it here". It keeps every module on the same version.
-
-**`build.gradle.kts`**
-
-```kotlin
-plugins {
-    alias(libs.plugins.kotlinMultiplatform) apply false
-    alias(libs.plugins.kotlinJvm) apply false
-    alias(libs.plugins.kotlinSerialization) apply false
-    alias(libs.plugins.composeMultiplatform) apply false
-    alias(libs.plugins.composeCompiler) apply false
-    alias(libs.plugins.androidApplication) apply false
-    alias(libs.plugins.androidKmpLibrary) apply false
-    alias(libs.plugins.sqldelight) apply false
-}
+```text
+build/
+.gradle/
+.kotlin/
+.idea/
+local.properties
+server.db
 ```
 
-**`gradle.properties`**
+## Step 5: create the `core` module
 
-```properties
-org.gradle.jvmargs=-Xmx4g
-kotlin.code.style=official
-```
-
-**5. Create the `core` module.** It lists its targets, then what each source set depends on.
+A module is a folder with its own `build.gradle.kts`. Right-click `kmp`, choose **New > File** and enter `core/build.gradle.kts`. IntelliJ creates the folder too.
 
 **`core/build.gradle.kts`**
 
@@ -183,9 +210,17 @@ kotlin {
 }
 ```
 
-There is no Android target because `core` is plain Kotlin and Android can use the JVM version. `api` means modules that use `core` also see that library. `implementation` keeps it private.
+## Step 6: load the changes
 
-**6. Write one test** to prove the setup works. Put it in `core/src/commonTest/kotlin/thecon/core/SetupTest.kt`:
+IntelliJ doesn't read build files until you tell it to. Click the **Gradle icon with the refresh arrows** that appears in the editor's top right corner. You can also open the **Gradle** panel on the right edge and click the refresh button there.
+
+Do this **every time you change a `.gradle.kts` or `.toml` file**. The first time takes a few minutes. A warning that an iOS task is disabled is normal on Windows and Linux.
+
+## Step 7: write a test
+
+Right-click `core`, choose **New > File** and enter this path:
+
+`src/commonTest/kotlin/thecon/core/SetupTest.kt`
 
 ```kotlin
 package thecon.core
@@ -204,12 +239,57 @@ class SetupTest {
 
 `fun` declares a function, `val` a constant, and `$name` inside a string works as in PHP.
 
-## Checkpoint
+## Checkpoint: run it
+
+This guide gives you commands like the one below. To run one in IntelliJ:
+
+1. Press **Ctrl** twice quickly. The **Run Anything** box opens.
+2. Type `gradle`, a space, and then the part after `./gradlew`. Here that is `gradle :core:jvmTest`.
+3. Press **Enter**.
 
 ```bash
 ./gradlew :core:jvmTest
 ```
 
-The first run downloads a lot. You should see `BUILD SUCCESSFUL`. On Linux or Windows you also get a warning that iOS tests are disabled, which is expected.
+You should see **BUILD SUCCESSFUL**. IntelliJ uses the wrapper and the Java you chose in step 2.
 
-Delete `SetupTest.kt` and go to [chapter 2](02-kotlin-and-core.md).
+You can also use the **Terminal** panel and type the command as shown, or `.\gradlew :core:jvmTest` in Windows PowerShell. If it says `JAVA_HOME is not set`, the terminal can't see the Java that IntelliJ downloaded. Use Run Anything instead.
+
+### If it doesn't work
+
+| You see | Do this |
+| --- | --- |
+| `Project 'core' not found` | Check that `settings.gradle.kts` ends with `include(":core")`, and that the file is at `kmp/core/build.gradle.kts` |
+| `Unresolved reference: libs` | The catalog must be at exactly `kmp/gradle/libs.versions.toml`. Then repeat step 6 |
+| An error about the Java version | Open **Settings > Build, Execution, Deployment > Build Tools > Gradle** and set **Gradle JVM** to 21 |
+| Anything else | Copy the first lines after `What went wrong` and ask Claude |
+
+When it works, delete `SetupTest.kt`, commit, and read on. The rest of this page explains what you just did.
+
+## What Gradle is
+
+Gradle does the work of Composer, npm and Vite together: it downloads libraries, compiles and runs tasks.
+
+| You know | Gradle |
+| --- | --- |
+| `composer.json` | `build.gradle.kts`, one per module |
+| Version constraints | `gradle/libs.versions.toml`, the version catalog |
+| `php artisan ...` | `./gradlew ...` |
+| A package in a monorepo | A module, named with a colon: `:core` |
+
+The `.kts` build files are Kotlin code. You are already writing Kotlin when you edit them.
+
+## What "multiplatform" means
+
+A **target** is something Kotlin compiles to: JVM bytecode for desktop and Android, native code for iOS, WebAssembly for browsers. A **source set** is a folder of code that belongs to some targets. Code in `commonMain` compiles for all of them, so it can only use what exists on all of them: no `java.io.File`, no browser `window`. Code in `jvmMain` or `iosMain` sees that platform's own APIs.
+
+Your aim is to keep nearly everything in `commonMain`.
+
+## What is in each file
+
+- **`settings.gradle.kts`** lists where to download libraries from and which modules exist.
+- **The root `build.gradle.kts`** names the plugins. `apply false` means "make this available, but don't use it here", which keeps every module on the same version.
+- **`gradle/libs.versions.toml`** lists every library in this guide. Entries you don't use yet do nothing. Kotlin, Gradle and the Android plugin depend on each other's versions, so upgrade them together and check the [compatibility table](https://kotlinlang.org/docs/multiplatform/multiplatform-compatibility-guide.html) first.
+- **`core/build.gradle.kts`** lists the targets, then what each source set depends on. `api` means modules that use `core` also see that library. `implementation` keeps it private. There is no Android target because `core` is plain Kotlin, and Android can use the JVM version.
+
+Next: [Kotlin through your own models](02-kotlin-and-core.md).

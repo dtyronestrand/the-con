@@ -289,7 +289,7 @@ package thecon
 actual val defaultServerUrl: String = "http://localhost:8080"
 ```
 
-Android is different:
+Android is different. You can leave this file until chapter 9:
 
 **`shared/src/androidMain/kotlin/thecon/Platform.android.kt`**
 

@@ -28,7 +28,7 @@ Nothing replaces the controllers, routes, Inertia or Wayfinder. They exist to ca
 ## The shape of the new project
 
 ```text
-the-con-kmp/
+kmp/
   core/         Models, rules and the sync wire format. Pure Kotlin.
   shared/       Database, network, ViewModels and the whole UI.
   desktopApp/   Opens a window.
@@ -66,7 +66,7 @@ Do them in order. Each one builds on the files from the one before.
 ## How to use it
 
 - Put the new project in a `kmp/` folder next to `app/`, so the PHP is there to compare with.
-- Type the code instead of pasting it, at least up to chapter 6. The compiler errors you cause are a large part of the lesson.
+- Paste the build files, but type the Kotlin yourself, at least up to chapter 6. The compiler errors you cause are a large part of the lesson.
 - Let IntelliJ add imports for you (Alt+Enter). They are in the samples so you can check which one is right when two have the same name.
 - Commit at each checkpoint. Ask Claude to review the commit, and say which chapter it is for.
 - Try the exercises before the next chapter. Some later screens assume you did them, and say so.

@@ -389,7 +389,7 @@ fun openDatabase(driver: SqlDriver) = TheConDb(
 
 `<T : Any>` is a **generic**, as in TypeScript, with the rule that `T` can't be nullable.
 
-`DriverFactory` is how you handle a platform difference: an interface in shared code, one implementation per platform, and the entry point passes in the right one. Here are desktop and Android:
+`DriverFactory` is how you handle a platform difference: an interface in shared code, one implementation per platform, and the entry point passes in the right one. Here are desktop and Android. The Android file is not compiled until you add that target in chapter 9, so you can also leave it until then:
 
 **`shared/src/jvmMain/kotlin/thecon/Driver.jvm.kt`**
 

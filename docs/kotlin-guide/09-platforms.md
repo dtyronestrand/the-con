@@ -6,7 +6,11 @@ Each app module does one thing: start the platform and call `AppRoot` with the r
 
 ## Android
 
-Add `":androidApp"` to `settings.gradle.kts`.
+1. Install [Android Studio](https://developer.android.com/studio). In *Settings > Languages & Frameworks > Android SDK*, install **Android SDK Platform 37**, and copy the SDK location shown at the top.
+2. Create `local.properties` in the project folder with that location. Use forward slashes, on Windows too: `sdk.dir=C:/Users/you/AppData/Local/Android/Sdk`.
+3. Add the three Android parts to `shared/build.gradle.kts`: the plugin line, the `android` block and `androidMain.dependencies`. They are in [the finished build file](#the-finished-build-file).
+4. Add the two Android files from chapters 5 and 8 if you skipped them.
+5. Add `":androidApp"` to `settings.gradle.kts`, then create these files and reload Gradle.
 
 **`androidApp/build.gradle.kts`**
 
@@ -263,7 +267,7 @@ Then open <http://localhost:8081>. Know these limits:
 ```kotlin
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
-    alias(libs.plugins.androidKmpLibrary)
+    alias(libs.plugins.androidKmpLibrary) // chapter 9
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.kotlinSerialization) // chapter 7
@@ -273,7 +277,7 @@ plugins {
 kotlin {
     jvm()
     wasmJs { browser() }
-    android {
+    android { // chapter 9
         namespace = "thecon.shared"
         compileSdk = 37
         minSdk = 26
@@ -315,9 +319,9 @@ kotlin {
             implementation(libs.sqldelight.jvm) // chapter 5
             implementation(libs.ktor.client.okhttp) // chapter 7
         }
-        androidMain.dependencies {
-            implementation(libs.sqldelight.android) // chapter 5
-            implementation(libs.ktor.client.okhttp) // chapter 7
+        androidMain.dependencies { // chapter 9
+            implementation(libs.sqldelight.android)
+            implementation(libs.ktor.client.okhttp)
         }
         iosMain.dependencies {
             implementation(libs.sqldelight.native) // chapter 5
